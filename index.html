@@ -1,0 +1,2831 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RISKY ROULETTE</title>
+
+  <style>
+    :root {
+      --bg: #101113;
+      --surface: #17181b;
+      --elevated: #202125;
+      --elevated-hover: #2a2b30;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f2f2f0;
+      --muted: #adb0b8;
+      --gold: #c9a962;
+      --gold-hover: #dcc07d;
+      --gold-soft: rgba(201, 169, 98, 0.14);
+      --gold-border: rgba(201, 169, 98, 0.45);
+      --ok: #3e966c;
+      --ok-soft: rgba(62, 150, 108, 0.16);
+      --ok-border: rgba(62, 150, 108, 0.48);
+      --danger: #c85c67;
+      --danger-soft: rgba(200, 92, 103, 0.16);
+      --danger-border: rgba(200, 92, 103, 0.46);
+
+      /* Category Colors */
+      --cat-duell: #2d5f9a;
+      --cat-story: #c9a962;
+      --cat-raetsel: #2c323b;
+      --cat-show: #9e2a3b;
+      --cat-chaos: #1f6f54;
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-display: Georgia, 'Times New Roman', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    }
+
+    #shell {
+      width: 100%;
+      max-width: 510px;
+      min-height: 100svh;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (min-width: 540px) {
+      body { padding: 28px 0; }
+      #shell {
+        min-height: calc(100svh - 56px);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    .wordmark {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      font-size: 19px;
+      color: var(--text);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .wordmark span { color: var(--gold); }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px 12px 22px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      min-height: 54px;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .topbar-status {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 24px 22px 30px;
+      gap: 20px;
+    }
+    .view.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 17px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      color: var(--text);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, transform 0.08s ease;
+    }
+    button:active:not(:disabled) { transform: scale(0.985); }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 11px;
+      background: var(--gold);
+      color: #0d0f12;
+      font-weight: 600;
+      font-size: 14.5px;
+      padding: 12px 16px;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--gold-hover); }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-weight: 500;
+      font-size: 13.5px;
+      padding: 10px 14px;
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--elevated-hover); }
+
+    .btn-ok {
+      min-height: 48px;
+      border-radius: 11px;
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: #dff5ea;
+      font-weight: 600;
+      font-size: 13.5px;
+      padding: 10px 12px;
+    }
+    .btn-ok:hover:not(:disabled) { background: rgba(62, 150, 108, 0.25); }
+
+    .btn-fail {
+      min-height: 48px;
+      border-radius: 11px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #f8dde0;
+      font-weight: 600;
+      font-size: 13.5px;
+      padding: 10px 12px;
+    }
+    .btn-fail:hover:not(:disabled) { background: rgba(200, 92, 103, 0.25); }
+
+    .btn-ghost {
+      min-height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 12px;
+    }
+    .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: var(--border-strong); }
+    .btn-ghost.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .btn-link {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 6px;
+      min-height: 36px;
+    }
+    .btn-link:hover { color: var(--text); }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--elevated); color: var(--text); }
+
+    .input, select, textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      padding: 10px 12px;
+      min-height: 44px;
+      outline: none;
+    }
+    .input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    textarea { resize: vertical; min-height: 68px; line-height: 1.45; }
+
+    .seg {
+      display: grid;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-2 { grid-template-columns: 1fr 1fr; }
+    .seg-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .seg button {
+      min-height: 38px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 6px;
+    }
+    .seg button.active {
+      background: var(--elevated);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .player-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .player-row input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 500;
+      padding: 6px 2px;
+      outline: none;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .toggle-pill {
+      min-height: 34px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .toggle-pill.gold {
+      border-color: var(--gold-border);
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+    .toggle-pill.clean {
+      border-color: var(--ok-border);
+      background: var(--ok-soft);
+      color: #a9dfc4;
+    }
+
+    .strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .strip::-webkit-scrollbar { display: none; }
+    .strip-item {
+      flex: 1 0 auto;
+      min-width: 82px;
+      min-height: 46px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      text-align: left;
+    }
+    .strip-item.active {
+      border-color: var(--gold-border);
+      background: rgba(201, 169, 98, 0.08);
+    }
+    .strip-name {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .strip-nums {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .strip-pts { color: var(--text); font-weight: 600; }
+
+    .turn-context {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+    .turn-context strong { color: var(--text); font-weight: 600; }
+
+    .wheel-wrap {
+      width: 100%;
+      max-width: 310px;
+      aspect-ratio: 1 / 1;
+      margin: 2px auto 0;
+      position: relative;
+      touch-action: none;
+    }
+    .wheel-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      user-select: none;
+    }
+    .wheel-wrap canvas:active { cursor: grabbing; }
+
+    .landed-banner {
+      background: var(--elevated);
+      border: 1px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+    .field-btn {
+      min-height: 44px;
+      border-radius: 9px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .field-btn:hover { background: var(--elevated-hover); border-color: var(--border-strong); }
+    .field-btn.selected { border-color: var(--gold); }
+    .field-btn-large { min-height: 55px; font-size: 19px; }
+    .field-legend { flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .field-legend .dot { width: 7px; height: 7px; }
+    .field-btn .bar {
+      width: 22px;
+      height: 3px;
+      border-radius: 99px;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .block-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .duel-box {
+      background: var(--surface);
+      border: 1px solid rgba(45, 95, 154, 0.55);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .duel-versus {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .duel-player {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .duel-vs {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      background: var(--gold);
+      transition: width 0.2s linear;
+    }
+
+    .reaction-arena {
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .reaction-pad {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14.5px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text);
+      user-select: none;
+    }
+    .reaction-pad.go { background: #1f6f54; color: #f4f8f6; }
+    .reaction-divider { height: 1px; background: var(--border-strong); }
+
+    .penalty-preview {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .penalty-preview strong { color: var(--gold); font-weight: 600; }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(5, 6, 8, 0.85);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .backdrop.center { align-items: center; padding: 16px; }
+    @media (min-width: 480px) {
+      .backdrop { align-items: center; padding: 16px; }
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 456px;
+      max-height: 92vh;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @media (min-width: 480px) { .sheet { border-radius: 18px; } }
+    .sheet.modal {
+      border-radius: 18px;
+      max-width: 420px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+    }
+
+    .sheet-head {
+      padding: 12px 12px 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .sheet-body {
+      padding: 16px 16px calc(22px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .punish-box {
+      background: var(--elevated);
+      border: 1px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 18px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .punish-box.clean { border-color: var(--border-strong); }
+    .punish-sips { font-size: 26px; font-weight: 700; color: var(--gold); line-height: 1.15; }
+    .punish-text { font-size: 15px; font-weight: 500; line-height: 1.5; color: var(--text); }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .chip.active { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+
+    .item-card {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .item-card.disabled { opacity: 0.48; }
+
+    .mini-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+    }
+    .mini-badge.gold { background: var(--gold-soft); color: var(--gold); }
+    .mini-badge.danger { background: var(--danger-soft); color: #f4b7bd; }
+
+    #error-banner {
+      display: none;
+      margin: 12px 16px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #f8dde0;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    #toast-root {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 160;
+      width: 90%;
+      max-width: 400px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+    .toast {
+      background: #20252d;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .row { display: flex; align-items: center; gap: 8px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .col { display: flex; flex-direction: column; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .divider { height: 1px; background: var(--border); width: 100%; }
+    .view-intro { display: grid; gap: 5px; }
+    .view-intro h1, .task-title { font-family: var(--font-display); font-weight: 400; line-height: 1.15; }
+    .view-intro h1 { font-size: clamp(29px, 8vw, 36px); }
+    .view-intro p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .setup-group { gap: 10px; }
+    .setup-group + .setup-group { padding-top: 15px; border-top: 1px solid var(--border); }
+    .setup-actions { display: grid; gap: 9px; }
+    .setup-actions .grid-2 .btn-link { font-size: 13px; }
+    .task-title { font-size: clamp(25px, 7vw, 32px); }
+    .task-prompt { font-size: 16px; line-height: 1.55; }
+    .task-details { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .task-details summary { padding: 7px 0; cursor: pointer; color: var(--gold); }
+    .task-details p, .task-details > .col { margin: 8px 0; }
+    .task-actions { border: 0; min-width: 0; }
+    .turn-name { font-family: var(--font-display); font-size: 29px; font-weight: 400; overflow-wrap: anywhere; }
+    button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--gold-hover); outline-offset: 3px; }
+    @media (max-width: 380px) {
+      .view { padding-inline: 14px; }
+      .card { padding-inline: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="shell">
+    <!-- Static Header (NO Sound button here) -->
+    <header class="topbar">
+      <div class="wordmark">RISKY <span>ROULETTE</span></div>
+      <div class="topbar-right">
+        <span id="hdr-status" class="topbar-status tabular">Setup</span>
+        <button id="btn-gear" class="icon-btn" aria-label="Einstellungen" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="error-banner" role="alert"></div>
+
+    <!-- VIEW 1: SETUP (STATICALLY VISIBLE BY DEFAULT!) -->
+    <main id="view-setup" class="view active">
+      <div class="view-intro"><h1>Neue Partie</h1><p>Für 3 bis 5 Personen. Jede Person dreht einmal pro Runde.</p></div>
+
+      <div class="card col" style="gap:4px;">
+        <div class="section-label" style="margin-bottom:2px;">Spieler &amp; Spielleitung (GM)</div>
+        <div id="setup-players-list">
+          <div class="player-row"><span class="dot" style="background:#c9a962;"></span><input value="Crisha" readonly /><button class="toggle-pill gold" type="button">GM</button><button class="toggle-pill gold" type="button">Drinks</button></div>
+          <div class="player-row"><span class="dot" style="background:#5b9bd5;"></span><input value="Jana" readonly /><button class="toggle-pill" type="button">GM</button><button class="toggle-pill clean" type="button">Clean</button></div>
+          <div class="player-row"><span class="dot" style="background:#d9717c;"></span><input value="Fabian" readonly /><button class="toggle-pill" type="button">GM</button><button class="toggle-pill gold" type="button">Drinks</button></div>
+          <div class="player-row"><span class="dot" style="background:#4fb384;"></span><input value="Matteo" readonly /><button class="toggle-pill" type="button">GM</button><button class="toggle-pill gold" type="button">Drinks</button></div>
+        </div>
+        <button id="btn-add-player" class="btn-link" style="text-align:left;padding:8px 0 0;color:var(--gold);" type="button">+ Spieler hinzufügen</button>
+      </div>
+
+      <div class="card col" style="gap:15px;">
+        <div class="col setup-group">
+          <div class="section-label" style="margin-bottom:0;">Rouletterad</div>
+          <div class="seg seg-2">
+            <button id="wheel-digital" class="active" type="button">Digitales Rad</button>
+            <button id="wheel-table" type="button">Tischroulette</button>
+          </div>
+          <p id="wheel-help" style="font-size:12px;color:var(--muted);">Das Rad dreht direkt in der App.</p>
+          <label id="ball-option" class="row hidden" style="font-size:12px;">
+            <input id="wheel-long-ball" type="checkbox" /> Aufgaben mit echtem Kugel-Timer zulassen
+          </label>
+        </div>
+        <div class="col setup-group">
+          <div class="section-label" style="margin-bottom:0;">Runden</div>
+          <div class="seg seg-2">
+            <button id="rnd-2" type="button">2 Runden</button>
+            <button id="rnd-3" class="active" type="button">3 Runden + Finale</button>
+          </div>
+        </div>
+        <div class="col setup-group">
+          <div class="section-label" style="margin-bottom:0;">Modus</div>
+          <div class="seg seg-2">
+            <button id="mode-fun" type="button">Alkoholfrei</button>
+            <button id="mode-party" type="button">Party</button>
+          </div>
+          <div id="setup-intensity-wrap" class="seg seg-3">
+            <button id="int-moderat" type="button">Moderat</button>
+            <button id="int-party" type="button">Party</button>
+            <button id="int-eskalation" type="button">Eskalation</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-actions">
+        <button id="btn-start-game" class="btn-primary" type="button">Spiel starten</button>
+        <div class="grid-2">
+          <button id="btn-open-penalties" class="btn-link" type="button">Strafen ansehen</button>
+          <button id="btn-open-tasks" class="btn-link" type="button">Aufgaben</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW 2: GAME / WHEEL -->
+    <main id="view-game" class="view"></main>
+
+    <!-- VIEW 3: FINALE / PODIUM -->
+    <main id="view-finale" class="view"></main>
+  </div>
+
+  <div id="overlay-root"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. SANDBOX-SAFE STORAGE HELPER
+         ====================================================================== */
+      const memStore = {};
+      const SafeStorage = {
+        get(key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (e) {
+            return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+          }
+        },
+        set(key, val) {
+          try {
+            window.localStorage.setItem(key, val);
+          } catch (e) {
+            memStore[key] = String(val);
+          }
+        },
+        remove(key) {
+          try {
+            window.localStorage.removeItem(key);
+          } catch (e) {
+            delete memStore[key];
+          }
+        }
+      };
+
+      function showRuntimeError(msg) {
+        const el = document.getElementById('error-banner');
+        if (!el) return;
+        el.style.display = 'block';
+        el.textContent = 'Hinweis: ' + msg;
+      }
+
+      /* ======================================================================
+         2. CONSTANTS, CATEGORIES & WHEEL LAYOUT
+         ====================================================================== */
+      const STORAGE_KEY = 'risky_roulette_stable_v1';
+      const CHIP_POOL_TOTAL = 18;
+
+      const CATEGORIES = {
+        duell:   { id: 'duell',   name: 'Duell & Reaktion', short: 'Duell',  color: '#ec99bd', ink: '#151318' },
+        story:   { id: 'story',   name: 'Story & Wahrheit', short: 'Story',  color: '#ddc4a4', ink: '#16130f' },
+        raetsel: { id: 'raetsel', name: 'Kopf & Rätsel',    short: 'Rätsel', color: '#27282b', ink: '#f2f2f0' },
+        show:    { id: 'show',    name: 'Show & Action',    short: 'Show',   color: '#a6323d', ink: '#f2f2f0' },
+        chaos:   { id: 'chaos',   name: 'Chaos / Risiko',   short: 'Chaos',  color: '#a1b66a', ink: '#171c10' }
+      };
+
+      const WHEEL_LAYOUT = [
+        { num: 1,  cat: 'duell'   },
+        { num: 2,  cat: 'story'   },
+        { num: 3,  cat: 'raetsel' },
+        { num: 4,  cat: 'show'    },
+        { num: 5,  cat: 'duell'   },
+        { num: 6,  cat: 'story'   },
+        { num: 7,  cat: 'raetsel' },
+        { num: 8,  cat: 'show'    },
+        { num: 9,  cat: 'duell'   },
+        { num: 10, cat: 'story'   },
+        { num: 11, cat: 'raetsel' },
+        { num: 12, cat: 'chaos'   }
+      ];
+
+      const PLAYER_COLORS = ['#c9a962', '#5b9bd5', '#d9717c', '#4fb384', '#c98850'];
+
+      const TIER_META = {
+        1: { label: 'Leicht', short: 'T1' },
+        2: { label: 'Mittel', short: 'T2' },
+        3: { label: 'Schwer', short: 'T3' },
+        4: { label: 'Chaos',  short: 'T4' }
+      };
+
+      const INTENSITY_BONUS = { moderat: 0, party: 1, eskalation: 2 };
+      const INTENSITY_LABELS = { moderat: 'Moderat', party: 'Party', eskalation: 'Eskalation' };
+
+      const EXPERT_TOPICS = [
+        'Quanten-Gärtnern',
+        'Mittelalterliche Käsezölle',
+        'Synchron-Bügeln',
+        'Tiefsee-Tango',
+        'Verwaltungsrecht auf dem Mars',
+        'Hühner-Psychologie',
+        'Eisberg-Schleppen',
+        'Hochzeitstorten-Statik',
+        'Schnecken-Formel-1',
+        'Pinguin-Steuererklärung',
+        'Kopfsteinpflaster-Akustik',
+        'Wolken-Archäologie',
+        'Knäckebrot-Restaurierung',
+        'Ameisen-Logistik',
+        'Balkon-U-Boot-Bau',
+        'Staubflusen-Zucht',
+        'Alpaka-Rhetorik',
+        'Teebeutel-Aerodynamik',
+        'Fahrstuhlmusik-Komposition',
+        'Regenschirm-Fechten'
+      ];
+
+      /* ======================================================================
+         3. STANDARD TASKS
+         ====================================================================== */
+      const DEFAULT_TASKS = [
+        { id: 1, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['galerie'], requiresLongBall: false, timer: null, enabled: true, title: 'Zeitreise',
+          prompt: 'Zeige das älteste Foto auf deinem Handy und erzähle die Geschichte dahinter.',
+          rule: 'Galerie ganz nach oben scrollen und kurz erzählen.',
+          goal: 'Foto gezeigt und Geschichte erzählt.' },
+        { id: 2, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['galerie'], requiresLongBall: false, timer: null, enabled: true, title: 'Zwei Jahre zurück',
+          prompt: 'Gehe in deiner Galerie genau zwei Jahre zurück und zeige das erste Foto, das du an diesem Datum gemacht hast.',
+          rule: 'Kein Foto an genau diesem Datum? Dann das nächstgelegene Bild.',
+          goal: 'Foto gezeigt und kurz eingeordnet.' },
+        { id: 3, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['chat'], requiresLongBall: false, timer: null, enabled: true, title: 'WhatsApp-Archäologie',
+          prompt: 'Suche in WhatsApp nach dem Wort „Liebe“. Finde eine überraschende Nachricht und erzähle den Kontext.',
+          rule: 'Suchfunktion nutzen, Nachricht vorlesen oder zeigen.',
+          goal: 'Nachricht geteilt und Kontext erklärt.' },
+        { id: 4, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['galerie'], requiresLongBall: false, timer: null, enabled: true, title: 'Alter Screenshot',
+          prompt: 'Zeige deinen ältesten Screenshot und erkläre, warum du ihn damals gespeichert hast.',
+          rule: 'Screenshot-Ordner öffnen und kurz kommentieren.',
+          goal: 'Screenshot gezeigt und Grund erklärt.' },
+        { id: 5, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Emoji-Persönlichkeit',
+          prompt: 'Zeige deine fünf meistgenutzten Emojis. Die Gruppe interpretiert, was sie über dich aussagen.',
+          rule: 'Zuletzt verwendete Emojis zeigen und auf die Deutungen reagieren.',
+          goal: '5 Emojis gezeigt und kommentiert.' },
+        { id: 6, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['audio'], requiresLongBall: false, timer: null, enabled: true, title: 'Sprachnachricht',
+          prompt: 'Spiele eine deiner ältesten gespeicherten Sprachnachrichten ab.',
+          rule: 'Einen kurzen Ausschnitt auf Lautsprecher abspielen.',
+          goal: 'Sprachnachricht abgespielt.' },
+        { id: 7, status: 'confirmed', cat: 'raetsel', tier: 2, mode: 'both', tags: ['raten'], requiresLongBall: false, timer: null, enabled: true, title: 'Google-Geständnis',
+          prompt: 'Zeige eine deiner letzten fünf Google-Suchanfragen. Die Gruppe muss erraten, warum du danach gesucht hast.',
+          rule: 'Nur die Suchanfrage zeigen. Nach dem Raten auflösen.',
+          goal: 'Suchanfrage gezeigt und Grund aufgelöst.' },
+        { id: 8, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['chat'], requiresLongBall: false, timer: null, enabled: true, title: 'Verschollener Kontakt',
+          prompt: 'Suche einen alten Kontakt, mit dem du früher viel geschrieben hast. Erzähle, was aus dieser Bekanntschaft geworden ist.',
+          rule: 'Kurz erzählen, wie ihr euch kanntet und was heute los ist.',
+          goal: 'Ehrlich erzählt, was daraus wurde.' },
+        { id: 9, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['galerie'], requiresLongBall: false, timer: null, enabled: true, title: 'Zufallsfund',
+          prompt: 'Scrolle zehn Sekunden blind durch deine Galerie. Zeige das Foto, bei dem du landest, und erzähle die Geschichte dazu.',
+          rule: 'Augen zu, scrollen, stoppen, zeigen.',
+          goal: 'Foto gezeigt und Geschichte erzählt.' },
+        { id: 10, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['galerie'], requiresLongBall: false, timer: null, enabled: true, title: 'Beweisstück',
+          prompt: 'Zeige ein Foto, einen Screenshot oder eine Notiz, die eine Geschichte aus deinem Leben beweist, die dir sonst niemand glauben würde.',
+          rule: 'Einen digitalen Beweis auf dem Handy zeigen.',
+          goal: 'Beweisstück gezeigt und Geschichte geteilt.' },
+        { id: 11, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Falsche Ersteinschätzung',
+          prompt: 'Welche Person am Tisch hast du beim ersten Kennenlernen völlig falsch eingeschätzt? Erkläre warum.',
+          rule: 'Ehrlich den Unterschied zwischen damals und heute schildern.',
+          goal: 'Person genannt und begründet.' },
+        { id: 12, status: 'confirmed', cat: 'show', tier: 1, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: 30, enabled: true, title: 'Dein Leben als Film',
+          prompt: 'Die Gruppe hat 30 Sekunden, um deinem bisherigen Leben einen Filmtitel zu geben. Du entscheidest, welcher gewinnt.',
+          rule: '30 s Ideen sammeln. Tippe danach unten den Sieger an.',
+          goal: 'Gewinner +2 Pkt. (+1 Chip wenn Bank > 0), du +1 Pkt. Keine Strafe!' },
+        { id: 13, status: 'confirmed', cat: 'duell', tier: 1, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: 45, enabled: true, title: 'Geheime Gemeinsamkeit',
+          prompt: 'Finde innerhalb von 45 Sekunden eine Gemeinsamkeit mit deinem zugelosten Duell-Partner, die nicht offensichtlich ist.',
+          rule: 'Gemeinsam mit laufendem 45-s-Timer suchen.',
+          goal: 'Nicht offensichtliche Gemeinsamkeit in 45 s gefunden.' },
+        { id: 14, status: 'confirmed', cat: 'story', tier: 3, mode: 'party', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Fingerbekenntnis',
+          prompt: 'Alle zeigen gleichzeitig mit den Fingern, wie viele Beziehungen sie bisher hatten.',
+          rule: 'Auf Drei zeigen alle gleichzeitig.',
+          goal: 'Runde gemeinsam abgeschlossen.' },
+        { id: 15, status: 'confirmed', cat: 'show', tier: 1, mode: 'both', tags: ['impro'], requiresLongBall: false, timer: 20, enabled: true, title: 'Pinguin-Ausrede',
+          prompt: 'Erfinde innerhalb von 20 Sekunden eine überzeugende Erklärung dafür, warum du mit einem Pinguin im Supermarkt gesehen wurdest.',
+          rule: 'Sofort nach Timer-Start loslegen.',
+          goal: 'Jury entscheidet: Gut = geschafft, Schwach = Strafe.' },
+        { id: 16, status: 'confirmed', cat: 'raetsel', tier: 2, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Mehrheitsmeinung',
+          prompt: 'Halte dir die Ohren zu. Die Gruppe einigt sich auf eine Antwort zu einer Frage über dich. Danach errätst du, was die Mehrheit gewählt hat.',
+          rule: 'GM stellt eine Frage über dich an die Gruppe; danach rätst du.',
+          goal: 'Mehrheitsantwort korrekt erraten.' },
+        { id: 17, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Zukunftswette',
+          prompt: 'Jeder sagt voraus, welcher Spieler in fünf Jahren etwas völlig Unerwartetes erreicht haben wird. Begründe deine Wahl.',
+          rule: 'Reihum eine kurze Prognose mit Begründung abgeben.',
+          goal: 'Begründete Vorhersage geteilt.' },
+        { id: 18, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['solo'], requiresLongBall: false, timer: null, enabled: true, title: 'Unnötiger Luxus',
+          prompt: 'Was ist das unnötigste Geld, das du jemals ausgegeben hast? Erzähle, ob du es bereust.',
+          rule: 'Sache und Gefühl dazu ehrlich teilen.',
+          goal: 'Ehrlich beantwortet.' },
+        { id: 19, status: 'confirmed', cat: 'story', tier: 3, mode: 'party', tags: ['solo'], requiresLongBall: false, timer: null, enabled: true, title: 'Fast erwischt',
+          prompt: 'Erzähle von einem Moment, in dem du beinahe bei etwas erwischt worden wärst.',
+          rule: 'Kurze, echte Story erzählen.',
+          goal: 'Story erzählt.' },
+        { id: 20, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['solo'], requiresLongBall: false, timer: null, enabled: true, title: 'Kindheits-Ich',
+          prompt: 'Welche Sache aus deiner Kindheit würdest du heute gerne wieder machen, obwohl sie dir damals völlig normal vorkam?',
+          rule: 'Kurz erklären, warum du sie vermisst.',
+          goal: 'Ehrlich beantwortet.' },
+        { id: 21, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Geheime Meinung',
+          prompt: 'Nenne eine harmlose, aber kontroverse Meinung, die du vertrittst. Die anderen müssen sich positionieren.',
+          rule: 'Alle anderen stimmen kurz zu oder widersprechen.',
+          goal: 'Meinung vertreten und Reaktionen abgeholt.' },
+        { id: 22, status: 'confirmed', cat: 'raetsel', tier: 1, mode: 'both', tags: ['raten'], requiresLongBall: false, timer: null, enabled: true, title: 'Der schlimmste Kauf',
+          prompt: 'Was war dein schlechtester Kauf aller Zeiten? Die Gruppe rät, wie viel Geld du dafür ausgegeben hast.',
+          rule: 'Schritt 1: Kauf + echten Preis nennen (+2 Pkt.). Schritt 2: Nächster Tipp bekommt +2 Pkt. Bonus.',
+          goal: 'Ehrlich geteilt & besten Schätzer unten markiert.' },
+        { id: 23, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Wer würde eher …?',
+          prompt: 'Situation: „Wer würde am ehesten spontan kündigen und nach Thailand auswandern?“ Alle zeigen gleichzeitig auf eine Person.',
+          rule: 'Auf Drei zeigen alle; die gewählte Person reagiert.',
+          goal: 'Abstimmung und Reaktion abgeschlossen.' },
+        { id: 24, status: 'confirmed', cat: 'raetsel', tier: 1, mode: 'both', tags: ['raten'], requiresLongBall: false, timer: null, enabled: true, title: 'Wer kennt wen?',
+          prompt: 'Nenne drei Eigenschaften über dich (lege deine Top-Eigenschaft heimlich fest). Die anderen müssen erraten, welche am besten passt.',
+          rule: 'Nach dem Tippen der Gruppe auflösen.',
+          goal: 'Top-Eigenschaft korrekt aufgelöst.' },
+        { id: 25, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Das geheime Talent',
+          prompt: 'Jeder nennt eine Person am Tisch und vermutet ein verborgenes Talent dieser Person. Die ausgewählte Person löst auf.',
+          rule: 'Reihum tippen und direkt auflösen.',
+          goal: 'Runde komplett aufgelöst.' },
+        { id: 26, status: 'confirmed', cat: 'raetsel', tier: 2, mode: 'both', tags: ['bluff'], requiresLongBall: false, timer: null, enabled: true, title: 'Wahr oder erfunden?',
+          prompt: 'Erzähle eine kurze Geschichte, die wahr oder vollständig erfunden sein kann. Die anderen stimmen ab, danach wird aufgelöst.',
+          rule: 'Kurze Diskussion + Abstimmung, dann Auflösung.',
+          goal: 'Nach Abstimmung aufgelöst.' },
+        { id: 27, status: 'confirmed', cat: 'show', tier: 2, mode: 'both', tags: ['impro'], requiresLongBall: false, timer: 30, enabled: true, title: 'Der überzeugende Experte',
+          prompt: 'Erkläre 30 Sekunden lang das unten ausgeloste Thema, als wärst du Vollprofi. Die Gruppe darf drei Fragen stellen.',
+          rule: '30 s Vortrag + max. 3 Fragen. Danach urteilt die Jury.',
+          goal: 'Jury entscheidet: Überzeugend = geschafft, Durchschaut = Strafe.' },
+        { id: 28, status: 'confirmed', cat: 'raetsel', tier: 1, mode: 'both', tags: ['bluff'], requiresLongBall: false, timer: null, enabled: true, title: 'Zwei Wahrheiten, eine Lüge',
+          prompt: 'Erzähle drei Dinge über dich. Zwei sind wahr, eine ist erfunden. Die Gruppe muss den Bluff entlarven.',
+          rule: 'Kurze Rückfragen erlauben, dann abstimmen lassen.',
+          goal: 'Nach Abstimmung korrekt aufgelöst.' },
+        { id: 29, status: 'confirmed', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Synchron-Chaos',
+          prompt: 'Du und dein zugeloster Duell-Partner müssen gleichzeitig dieselbe Antwort auf eine Frage der Gruppe geben.',
+          rule: 'Auf Drei gleichzeitig rufen – ohne Absprache.',
+          goal: 'Identische Antwort = Sieg.' },
+        { id: 30, status: 'confirmed', cat: 'show', tier: 3, mode: 'both', tags: ['impro'], requiresLongBall: false, timer: 60, enabled: true, title: 'Das verbotene Wort',
+          prompt: 'Die Gruppe bestimmt ein alltägliches Wort. Du musst 60 Sekunden lang sprechen, ohne es zu verwenden.',
+          rule: 'Flüssig sprechen – die anderen versuchen dich reinzulegen.',
+          goal: 'Jury entscheidet: 60 s durchgehalten = geschafft.' },
+
+        // --- BATCH 1 CHAOS (11 tasks; STRICTLY NO #34, #41, #42) ---
+        { id: 31, status: 'open', cat: 'chaos', tier: 4, mode: 'both', tags: ['ball'], requiresLongBall: true, timer: 'ball', enabled: true, title: 'Kugel-Stopp-Schock',
+          prompt: 'Du drehst die Kugel. Solange sie rollt, rufst du plötzlich „STOPP“. Alle knallen beide Hände flach auf den Tisch.',
+          rule: 'Wer zuletzt liegt oder bei einem Fake zuckt, kassiert die Chaos-Strafe.',
+          goal: 'Sauber ausgelöst, ohne selbst zuletzt zu liegen.' },
+        { id: 32, status: 'open', cat: 'chaos', tier: 4, mode: 'both', tags: ['chips'], requiresLongBall: false, timer: null, enabled: true, title: 'Doppelt oder Nichts',
+          prompt: 'Sage vor dem nächsten Anwerfen laut Gerade oder Ungerade (optional extra Chip setzen).',
+          rule: 'Treffer = +5 Pkt. (+2 Chips), daneben = −1 Pkt. & Chaos-Strafe.',
+          goal: 'Parität richtig vorhergesagt. Extra-Einsatz: Bei Treffer kommt er zurück, dazu gibt es einen möglichen Bonus-Chip.' },
+        { id: 33, status: 'confirmed', cat: 'chaos', tier: 4, mode: 'party', tags: ['chaos'], requiresLongBall: false, timer: null, enabled: true, title: 'Telefon-Roulette',
+          prompt: 'Wähle einen Freund/Bekannten aus deinen letzten 5 Kontakten (kein Job). Die Gruppe bestimmt eine konkrete Aufgabe für den kurzen Anruf auf Lautsprecher.',
+          rule: 'Nach Antwort oder 3 Klingelzeichen auflösen.',
+          goal: 'Anruf durchgezogen = +5 Pkt. (+2 Chips), sonst −1 & Chaos-Strafe.' },
+        { id: 35, status: 'confirmed', cat: 'chaos', tier: 4, mode: 'party', tags: ['chaos'], requiresLongBall: false, timer: 45, enabled: true, title: 'Heißer Stuhl',
+          prompt: '45 Sekunden Kreuzverhör: Jede andere Person darf dir genau eine unangenehme Frage stellen. Antworte sofort ehrlich in einem Satz.',
+          rule: 'Kein „Kein Kommentar“.',
+          goal: 'Alle Fragen ehrlich beantwortet = +5 Pkt. (+2 Chips).' },
+        { id: 36, status: 'open', cat: 'chaos', tier: 4, mode: 'both', tags: ['chaos'], requiresLongBall: false, timer: null, enabled: true, title: 'Starr-Auktion',
+          prompt: 'Die Gruppe bietet reihum, wie viele Sekunden (10–60 s) du deinem Gegenüber ohne Lachen und Wegschauen in die Augen schaust.',
+          rule: 'Nach dem höchsten Gebot startet die Blick-Challenge.',
+          goal: 'Gebotene Sekunden durchgehalten.' },
+        { id: 37, status: 'open', cat: 'chaos', tier: 4, mode: 'both', tags: ['chaos'], requiresLongBall: false, timer: null, enabled: true, title: 'Pantomime-Stille-Post',
+          prompt: 'Alle schließen die Augen. GM zeigt dir einen Begriff, den du 5 s stumm weitergibst. Der letzte errät ihn.',
+          rule: 'Keine Geräusche, keine Lippenbewegungen.',
+          goal: 'Letzte Person errät den Begriff sinngemäß.' },
+        { id: 38, status: 'open', cat: 'chaos', tier: 4, mode: 'both', tags: ['chaos'], requiresLongBall: false, timer: 30, enabled: true, title: 'Kompliment-Bombe',
+          prompt: 'Mach jeder Person am Tisch in 30 Sekunden ein konkretes Kompliment — ohne „nett“, „cool“, „gut“, „schön“ oder „toll“.',
+          rule: 'Max. 3 s Stocken zwischen Personen.',
+          goal: 'Alle in 30 s ohne verbotene Wörter erreicht.' },
+        { id: 39, status: 'open', cat: 'chaos', tier: 4, mode: 'both', tags: ['chaos'], requiresLongBall: false, timer: null, enabled: true, title: 'Partner in Crime',
+          prompt: 'Wähle deinen Komplizen für die nächste Runde: Punktet einer von euch, bekommt der andere +1 Zusatzpunkt. Scheitert einer, ziehen beide eine Strafe.',
+          rule: 'Gilt bis zu deinem nächsten eigenen Zug.',
+          goal: 'Komplizen bestimmt.' },
+        { id: 40, status: 'confirmed', cat: 'chaos', tier: 4, mode: 'both', tags: ['chaos'], requiresLongBall: false, timer: 25, enabled: true, title: 'Tisch-Trommler',
+          prompt: 'Summ oder klopf einen bekannten Hit (nur „La-la“ oder Tisch-Rhythmus, keine Lyrics). Errät jemand den Song in 25 s?',
+          rule: 'Keine Songzeilen sprechen.',
+          goal: 'Song in 25 s erraten = +5 Pkt. (+2 Chips).' },
+        { id: 43, status: 'open', cat: 'chaos', tier: 4, mode: 'both', tags: ['galerie'], requiresLongBall: false, timer: null, enabled: true, title: 'Die 10-Foto-Wette',
+          prompt: 'Wähle eine Person und tippe laut (0–10), wie viele ihrer letzten 10 Fotos KEINE Person zeigen. Sie zählt still durch.',
+          rule: 'Auf ±1 genau richtig = +5 Pkt. (+2 Chips).',
+          goal: 'Schätzung trifft auf ±1 genau.' },
+        { id: 44, status: 'confirmed', cat: 'chaos', tier: 4, mode: 'both', tags: ['chaos'], requiresLongBall: false, timer: null, enabled: true, title: 'Chaos-Kette',
+          prompt: 'Der GM nennt ein Thema (z. B. „schlechte Ausreden fürs Zuspätkommen“). Reihum in unter 3 Sekunden etwas Neues rufen.',
+          rule: 'Wer zuerst stockt oder wiederholt, bekommt direkt die Chaos-Strafe (unten wählbar oder Gruppe).',
+          goal: '2 Runden bestanden = +5 Pkt. Sonst Verlierer bestrafen.' },
+
+        // --- BATCH 1 DUELL (16 tasks; #45–#60) ---
+        { id: 45, status: 'open', cat: 'duell', tier: 1, mode: 'both', tags: ['ball'], requiresLongBall: true, timer: 'ball', enabled: true, title: 'Kugel-Alphabet',
+          prompt: 'Kategorie wählen (Städte, Berufe, Dinge im Bad) und Kugel anwerfen. Im Wechsel Begriffe nennen — wer beim Stillstand dran ist, verliert.',
+          rule: 'Timer ist die echte Roulette-Kugel.',
+          goal: 'Nicht dran sein, wenn die Kugel liegt.' },
+        { id: 46, status: 'open', cat: 'duell', tier: 1, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Starrer Blick',
+          prompt: 'Schweigend in die Augen schauen. Wer zuerst grinst, lacht oder wegschaut, verliert sofort.',
+          rule: 'Ab 30 s darf die Gruppe im Hintergrund Grimassen ziehen.',
+          goal: 'Länger ernst bleiben als der Gegner.' },
+        { id: 47, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Blitz-Hand (Codewort)',
+          prompt: 'Ein Chip liegt exakt zwischen euren Händen. Der GM erzählt frei drauflos — erst beim Codewort (z. B. „Banane“) greift ihr zu.',
+          rule: 'Vorzeitiges Zucken verliert sofort.',
+          goal: 'Chip zuerst nach dem Codewort geschnappt.' },
+        { id: 48, status: 'open', cat: 'duell', tier: 1, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Daumen-Krieg (Bo3)',
+          prompt: 'Klassisches Daumen-Ringen mit derselben Handseite. Best of 3 Runden.',
+          rule: 'Daumen muss 2 Sekunden festgedrückt werden.',
+          goal: 'Zuerst 2 Punkte holen.' },
+        { id: 49, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: 'blind10', enabled: true, title: '10-Sekunden-Blindstopp',
+          prompt: 'Beide stoppen blind im Kopf exakt bei 10,00 Sekunden. Kein Zählen mit Lippen oder Klopfen.',
+          rule: 'Die Stoppuhr bleibt verborgen; näher an 10,00 s gewinnt.',
+          goal: 'Geringere Abweichung von 10,00 s.' },
+        { id: 50, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: 'reaction', enabled: true, title: 'Reaktions-Buzzer',
+          prompt: 'Live-Duell direkt auf dem Smartphone: Beide tippen, sobald das Feld smaragdgrün wird.',
+          rule: 'Fehlstart verliert sofort; sonst entscheiden Millisekunden.',
+          goal: 'Schnellere Reaktionszeit.' },
+        { id: 51, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Rückwärts-Buchstabieren',
+          prompt: 'Der GM ruft beiden ein 6–8-buchstabiges Alltagswort zu (z. B. „Fahrrad“). Wer es zuerst fehlerfrei rückwärts buchstabiert, gewinnt.',
+          rule: 'Erster sauberer Versuch zählt.',
+          goal: 'Wort schneller fehlerfrei rückwärts sagen.' },
+        { id: 52, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Wort-Tennis (Endbuchstabe)',
+          prompt: 'Gemeinsame Kategorie (Essen, Tiere, Marken). Jedes neue Wort startet mit dem letzten Buchstaben des vorigen.',
+          rule: 'Max. 3 s Pause, keine Wiederholungen.',
+          goal: 'Gegner stockt oder wiederholt sich zuerst.' },
+        { id: 53, status: 'open', cat: 'duell', tier: 1, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Kompliment-Duell',
+          prompt: 'Macht euch im schnellen Wechsel ernsthaft übertriebene Komplimente — ohne zu lachen, zu stocken oder „Danke“ zu sagen.',
+          rule: 'Max. 3 s Pause.',
+          goal: 'Gegner bricht oder lacht zuerst.' },
+        { id: 54, status: 'open', cat: 'duell', tier: 3, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: 45, enabled: true, title: 'Nicht-Ja-Nicht-Nein',
+          prompt: 'Der Starter stellt 45 Sekunden lang schnelle Fragen. Der Verteidiger darf weder „Ja“, „Nein“, „Ähm“ noch Nicken/Kopfschütteln nutzen.',
+          rule: 'Versprecher = sofortiger Sieg für Starter.',
+          goal: '45 s durchhalten oder austricksen.' },
+        { id: 55, status: 'open', cat: 'duell', tier: 3, mode: 'both', tags: ['ball'], requiresLongBall: true, timer: 'ball', enabled: true, title: 'Kugel-Countdown (−3)',
+          prompt: 'Kugel anwerfen, dann im Wechsel in 3er-Schritten rückwärts ab 100 zählen (100 – 97 – 94 …).',
+          rule: 'Rechenfehler oder beim Stillstand dran = verloren.',
+          goal: 'Fehlerfrei bleiben, bis die Kugel liegt.' },
+        { id: 56, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: '1-Sekunden-Intro',
+          prompt: 'GM spielt kurz das Intro bekannter Songs an. Wer zuerst Titel oder Interpret ruft, punktet. Best of 3 Songs.',
+          rule: 'Nur erster richtiger Zuruf zählt.',
+          goal: 'Zuerst 2 Songs erraten.' },
+        { id: 57, status: 'open', cat: 'duell', tier: 1, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: 20, enabled: true, title: '1-Hand-Chip-Turm',
+          prompt: 'Gleich viele Chips oder Münzen nehmen und nur mit der schwachen Hand in 20 Sekunden stapeln.',
+          rule: 'Nach Ablauf zählt nur ein stehender Turm.',
+          goal: 'Höchster stehender Turm nach 20 s.' },
+        { id: 58, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Zahlen-Bluff (Morra)',
+          prompt: 'Beide verstecken 0–3 Finger hinter dem Rücken und rufen auf Drei die geschätzte Gesamtsumme (0–6), während sie aufdecken.',
+          rule: 'Bei Fehlschuss sofort nächste Runde.',
+          goal: 'Erster exakter Summen-Treffer gewinnt.' },
+        { id: 59, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Geräusch-Duell',
+          prompt: 'GM zeigt euch heimlich denselben Begriff (z. B. „Mikrowelle“, „Zahnarzt“). Ihr macht nur Geräusche — keine Worte, keine Hände.',
+          rule: 'Gruppe wählt direkt per Handzeichen den besseren Versuch.',
+          goal: 'Mehrheit stimmt für dich.' },
+        { id: 60, status: 'confirmed', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: 30, enabled: true, title: '3-Emoji-Sprint',
+          prompt: 'GM gibt eine Situation (z. B. „schlimmstes erstes Date“). Beide tippen in 30 Sek. genau 3 Emojis als Story. Danach stimmt die Gruppe ab.',
+          rule: 'Exakt 3 Emojis, keine Buchstaben. Auf Drei hochhalten & abstimmen.',
+          goal: 'Mehrheits-Jury entscheidet den Gewinner.' },
+
+        {"id": 61, "status": "confirmed", "cat": "duell", "tier": 1, "mode": "both", "tags": [], "requiresLongBall": false, "timer": null, "enabled": true, "title": "Kopf oder Zahlwort", "prompt": "Die Spielleitung nennt abwechselnd beiden Personen dieselbe Kategorie. Antwortet mit einem Begriff, der genau zwei Silben hat.", "rule": "Abwechselnd spielen. Wiederholungen und mehr als drei Sekunden Bedenkzeit zählen als Fehler.", "goal": "Wer den ersten Fehler macht, verliert."},
+        {"id": 62, "status": "confirmed", "cat": "duell", "tier": 1, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 20, "enabled": true, "title": "Spiegelduell", "prompt": "Die Spielleitung macht nacheinander fünf kleine Handbewegungen. Ihr versucht beide, sie wie im Spiegel nachzumachen.", "rule": "Die Spielleitung wertet jede Bewegung einzeln. Bei Gleichstand folgt eine weitere Bewegung.", "goal": "Wer mehr Bewegungen korrekt spiegelt, gewinnt."},
+        {"id": 63, "status": "confirmed", "cat": "duell", "tier": 2, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 30, "enabled": true, "title": "Ein Satz im Wechsel", "prompt": "Ihr erfindet zusammen einen Satz, immer ein Wort pro Person. Jedes neue Wort muss den Satz sinnvoll fortsetzen.", "rule": "Zögern über drei Sekunden, Wiederholung oder ein unsinniger Anschluss kosten den Sieg.", "goal": "Wer länger fehlerfrei bleibt, gewinnt. Bei Zeitablauf beginnt ein neuer Satz."},
+        {"id": 64, "status": "confirmed", "cat": "duell", "tier": 3, "mode": "both", "tags": [], "requiresLongBall": false, "timer": null, "enabled": true, "title": "Wortkette rückwärts", "prompt": "Die Spielleitung nennt abwechselnd jeder Person ein Wort mit fünf Buchstaben. Antwortet jeweils mit dem letzten, dem ersten und dem mittleren Buchstaben.", "rule": "Für jede richtige Folge gibt es einen Treffer. Gleiche Anzahl Versuche für beide.", "goal": "Wer zuerst drei Treffer hat, gewinnt. Ein Gleichstand geht in die Stichrunde."},
+        {"id": 65, "status": "confirmed", "cat": "story", "tier": 1, "mode": "both", "tags": [], "requiresLongBall": false, "timer": null, "enabled": true, "title": "Überraschend gut", "prompt": "Erzähl von einer Sache, von der du wenig erwartet hast und die dann richtig gut war.", "rule": "Nenne den Moment, in dem deine Meinung gekippt ist.", "goal": "Erwartung und Wendepunkt erzählt."},
+        {"id": 66, "status": "confirmed", "cat": "story", "tier": 1, "mode": "both", "tags": [], "requiresLongBall": false, "timer": null, "enabled": true, "title": "Dein Alltagsritual", "prompt": "Welche kleine Sache machst du immer auf dieselbe Weise? Lass die anderen deine Begründung erraten.", "rule": "Erst das Ritual nennen, danach auflösen.", "goal": "Ritual und Erklärung geteilt."},
+        {"id": 67, "status": "confirmed", "cat": "story", "tier": 2, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 45, "enabled": true, "title": "Der verlorene Nachmittag", "prompt": "Erzähle in 45 Sekunden von einem Plan, der komplett anders endete als gedacht.", "rule": "Beginne mit „Eigentlich wollten wir nur …“. Lass Namen weg, wenn du magst.", "goal": "Plan, Wendung und Ende erzählt."},
+        {"id": 68, "status": "confirmed", "cat": "story", "tier": 2, "mode": "both", "tags": [], "requiresLongBall": false, "timer": null, "enabled": true, "title": "Der Rat von morgen", "prompt": "Welchen kleinen Rat würdest du deinem Ich von vor einem Jahr geben?", "rule": "Nenne eine konkrete Situation, in der dir der Rat geholfen hätte.", "goal": "Rat und Situation geteilt."},
+        {"id": 69, "status": "confirmed", "cat": "raetsel", "tier": 1, "mode": "both", "tags": [], "requiresLongBall": false, "timer": null, "enabled": true, "title": "Die Lücke", "prompt": "Welche Zahl folgt in dieser Reihe: 2, 6, 12, 20, 30, …?", "rule": "Erkläre dein Muster. Die Runde prüft es anschließend anhand der Auflösung.", "goal": "42. Die Abstände sind 4, 6, 8, 10 und anschließend 12."},
+        {"id": 70, "status": "confirmed", "cat": "raetsel", "tier": 1, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 20, "enabled": true, "title": "Falsche Reihenfolge", "prompt": "Sortiere diese Wörter nach Buchstabenanzahl: Komet, Gold, Taschenlampe, Würfel.", "rule": "Sag die Wörter in aufsteigender Reihenfolge. Ä zählt als ein Buchstabe.", "goal": "Gold (4), Komet (5), Würfel (6), Taschenlampe (12)."},
+        {"id": 71, "status": "confirmed", "cat": "raetsel", "tier": 2, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 30, "enabled": true, "title": "Das Altersrätsel", "prompt": "Jemand ist heute doppelt so alt wie vor sieben Jahren. Wie alt ist die Person heute?", "rule": "Sag das Alter und erkläre, wie du darauf gekommen bist.", "goal": "14 Jahre. Vor sieben Jahren war die Person 7."},
+        {"id": 72, "status": "confirmed", "cat": "raetsel", "tier": 3, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 35, "enabled": true, "title": "Drei Schalter", "prompt": "Vor einem Raum sind drei Schalter. Nur einer schaltet die Glühlampe im Raum. Du darfst den Raum einmal betreten. Wie findest du den richtigen Schalter?", "rule": "Du kannst die Schalter vor dem Betreten beliebig bedienen. Die Glühlampe wird warm.", "goal": "Schalter A eine Weile einschalten und wieder ausschalten. B einschalten. Lampe an: B. Lampe aus und warm: A. Lampe aus und kalt: C."},
+        {"id": 73, "status": "confirmed", "cat": "show", "tier": 1, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 20, "enabled": true, "title": "Außer Betrieb", "prompt": "Halte als Nachrichtensprecher eine Eilmeldung über einen kaputten Toaster.", "rule": "Erfinde einen Ortsnamen und zitiere eine erfundene Person.", "goal": "Die Jury gibt grünes Licht, wenn beides vorkommt."},
+        {"id": 74, "status": "confirmed", "cat": "show", "tier": 2, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 30, "enabled": true, "title": "Das schlechteste Verkaufsgespräch", "prompt": "Verkaufe der Runde einen Regenschirm mit Loch als Luxusprodukt.", "rule": "Nenne zwei Vorteile des Lochs. Keine Vorbereitung.", "goal": "Die Jury stimmt ab, ob beide Vorteile überzeugen."},
+        {"id": 75, "status": "confirmed", "cat": "show", "tier": 2, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 30, "enabled": true, "title": "Synchronstimme", "prompt": "Eine Person bewegt stumm den Mund und gestikuliert. Du sprichst live ihre Rolle, als wärt ihr in einer schlechten Naturdoku.", "rule": "Die Runde wählt vor dem Start das beobachtete Tier.", "goal": "Die Jury akzeptiert die Szene, wenn das gewählte Tier erkennbar ist."},
+        {"id": 76, "status": "confirmed", "cat": "show", "tier": 3, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 40, "enabled": true, "title": "Drei Genres", "prompt": "Erzähle, wie du im Supermarkt Milch holst: als Thriller, Märchen und Fußballkommentar.", "rule": "Wechsle das Genre auf Zuruf der Spielleitung.", "goal": "Die Jury erkennt alle drei Genres."},
+        {"id": 77, "status": "confirmed", "cat": "chaos", "tier": 4, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 25, "enabled": true, "title": "Das letzte Wort", "prompt": "Die Spielleitung nennt eine Kategorie. Reihum nennt ihr einen passenden Begriff.", "rule": "Maximal zwei Sekunden Pause, keine Wiederholung. Du beginnst und musst bei Ablauf noch im Spiel sein.", "goal": "Überstanden: +5 Punkte und bis zu 2 Chips."},
+        {"id": 78, "status": "confirmed", "cat": "chaos", "tier": 4, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 30, "enabled": true, "title": "Verbotener Buchstabe", "prompt": "Erkläre deinen Weg hierher, ohne ein Wort zu sagen, das mit S beginnt.", "rule": "Die Runde hört mit. Bei einem Versprecher ist der Versuch vorbei.", "goal": "30 Sekunden ohne S-Anfang: +5 Punkte und bis zu 2 Chips."},
+        {"id": 79, "status": "confirmed", "cat": "chaos", "tier": 4, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 20, "enabled": true, "title": "Der Tisch diktiert", "prompt": "Die anderen rufen abwechselnd drei harmlose Wörter. Baue sie in eine einzige zusammenhängende Geschichte ein.", "rule": "Die Wörter werden erst nach dem Timerstart genannt.", "goal": "Alle drei Wörter sinnvoll eingebaut: +5 Punkte und bis zu 2 Chips."},
+        {"id": 80, "status": "confirmed", "cat": "chaos", "tier": 4, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 20, "enabled": true, "title": "Stumme Reihenfolge", "prompt": "Stellt euch am Tisch in Reihenfolge eurer Geburtstagsmonate auf. Du koordinierst die Gruppe nur mit Gesten.", "rule": "Monat und Tag zählen, das Geburtsjahr spielt keine Rolle. Reden ist tabu.", "goal": "Reihenfolge stimmt: +5 Punkte und bis zu 2 Chips."}
+      ];
+
+      /* ======================================================================
+         4. 24 PENALTIES (6 PER TIER)
+         ====================================================================== */
+      const DEFAULT_PENALTIES = [
+        {"id": "p1_1", "tier": 1, "baseSips": 1, "title": "Pressefoto", "drink": "{s}, wenn du möchtest.", "clean": "Halte drei Sekunden lang eine übertriebene Siegerpose."},
+        {"id": "p1_2", "tier": 1, "baseSips": 1, "title": "Neuer Titel", "drink": "{s}, wenn du möchtest.", "clean": "Gib deiner letzten Aktion einen Filmtitel."},
+        {"id": "p1_3", "tier": 1, "baseSips": 1, "title": "Kleiner Applaus", "drink": "{s}, wenn du möchtest.", "clean": "Applaudiere deinem Pech wie bei einer Preisverleihung."},
+        {"id": "p1_4", "tier": 1, "baseSips": 1, "title": "Wetterbericht", "drink": "{s}, wenn du möchtest.", "clean": "Beschreibe dein Ergebnis als Wettervorhersage in einem Satz."},
+        {"id": "p1_5", "tier": 1, "baseSips": 1, "title": "Tischkompliment", "drink": "{s}, wenn du möchtest.", "clean": "Mach der Person links von dir ein konkretes Kompliment."},
+        {"id": "p1_6", "tier": 1, "baseSips": 1, "title": "Dramatische Pause", "drink": "{s}, wenn du möchtest.", "clean": "Lege eine Hand aufs Herz und sage: „Das Rad hat gesprochen.“"},
+        {"id": "p2_1", "tier": 2, "baseSips": 1, "title": "Eilmeldung", "drink": "{s}, wenn du möchtest.", "clean": "Berichte in zehn Sekunden wie im Radio über dein Ergebnis."},
+        {"id": "p2_2", "tier": 2, "baseSips": 1, "title": "Werbejingle", "drink": "{s}, wenn du möchtest.", "clean": "Erfinde einen kurzen Werbespruch für einen Gegenstand auf dem Tisch."},
+        {"id": "p2_3", "tier": 2, "baseSips": 1, "title": "Kommentarspur", "drink": "{s}, wenn du möchtest.", "clean": "Kommentiere den nächsten Dreh wie bei einer Sportübertragung."},
+        {"id": "p2_4", "tier": 2, "baseSips": 1, "title": "Museumsschild", "drink": "{s}, wenn du möchtest.", "clean": "Erfinde Titel und Baujahr für einen Alltagsgegenstand am Tisch."},
+        {"id": "p2_5", "tier": 2, "baseSips": 1, "title": "Offizieller Empfang", "drink": "{s}, wenn du möchtest.", "clean": "Kündige die nächste Person mit einem übertriebenen Ehrentitel an."},
+        {"id": "p2_6", "tier": 2, "baseSips": 1, "title": "Satzende", "drink": "{s}, wenn du möchtest.", "clean": "Dein nächster Satz endet mit „… und so steht es im Protokoll.“"},
+        {"id": "p3_1", "tier": 3, "baseSips": 2, "title": "Königliche Rede", "drink": "{s}, wenn du möchtest.", "clean": "Halte 15 Sekunden lang eine Dankesrede an das Roulette."},
+        {"id": "p3_2", "tier": 3, "baseSips": 2, "title": "Zeitlupe", "drink": "{s}, wenn du möchtest.", "clean": "Spiele deine Reaktion auf die letzte Niederlage in Zeitlupe nach."},
+        {"id": "p3_3", "tier": 3, "baseSips": 2, "title": "Unerwartetes Casting", "drink": "{s}, wenn du möchtest.", "clean": "Erfinde und spiele kurz eine Nebenrolle im Film über diesen Abend."},
+        {"id": "p3_4", "tier": 3, "baseSips": 2, "title": "Tonstudio", "drink": "{s}, wenn du möchtest.", "clean": "Mach drei Geräusche. Die Runde soll erraten, was du darstellst."},
+        {"id": "p3_5", "tier": 3, "baseSips": 2, "title": "Mini-Pantomime", "drink": "{s}, wenn du möchtest.", "clean": "Stell einen Beruf zehn Sekunden lang stumm dar."},
+        {"id": "p3_6", "tier": 3, "baseSips": 2, "title": "Sportinterview", "drink": "{s}, wenn du möchtest.", "clean": "Beantworte zwei harmlose Fragen der Runde wie nach einem knapp verlorenen Finale."},
+        {"id": "p4_1", "tier": 4, "baseSips": 2, "title": "Das Urteil des Rads", "drink": "{s}, wenn du möchtest.", "clean": "Sprich einen feierlichen Dreizeiler über das Roulette. Reime sind freiwillig."},
+        {"id": "p4_2", "tier": 4, "baseSips": 2, "title": "Küchenpressekonferenz", "drink": "{s}, wenn du möchtest.", "clean": "Verteidige 20 Sekunden lang, warum Müsli deiner Meinung nach Suppe ist."},
+        {"id": "p4_3", "tier": 4, "baseSips": 2, "title": "Ein Wort zu viel", "drink": "{s}, wenn du möchtest.", "clean": "Erfinde einen Satz mit „Tisch“, „Mond“ und „Quittung“. Sag ihn wie einen Filmtrailer."},
+        {"id": "p4_4", "tier": 4, "baseSips": 2, "title": "Die große Ansage", "drink": "{s}, wenn du möchtest.", "clean": "Beschreibe die nächste Person und ihren Zug wie einen Boxkampf."},
+        {"id": "p4_5", "tier": 4, "baseSips": 2, "title": "Die Legende", "drink": "{s}, wenn du möchtest.", "clean": "Erzähle in 20 Sekunden eine absurde Herkunftsgeschichte für das Roulette."},
+        {"id": "p4_6", "tier": 4, "baseSips": 2, "title": "Synchronchaos", "drink": "{s}, wenn du möchtest.", "clean": "Vertone zehn Sekunden lang die stumme Siegespose einer freiwilligen Person."}
+      ];
+
+      const FINALE_TASKS = [
+        { id: 'f_raetsel', cat: 'raetsel', title: 'Schätzduell: Bodensee-Länge',
+          prompt: 'Alle schreiben geheim auf, wie lang der Bodensee (Luftlinie Bregenz bis Stein am Rhein) in Kilometern ist. Wer am nächsten liegt, gewinnt.',
+          answer: '63 km.' },
+        { id: 'f_duell', cat: 'duell', title: '10-Sekunden-Blindstopp (Alle)',
+          prompt: 'Alle schließen die Augen und heben die Hand, sobald sie glauben, exakt 10,00 Sekunden seien um. Nächster Wert gewinnt.',
+          answer: 'Zielwert: 10,00 Sekunden.' },
+        { id: 'f_show', cat: 'show', title: '30-Sekunden-Wort-Sprint',
+          prompt: 'Kategorie: Dinge im Bad mit Startbuchstabe S. Alle schreiben 30 Sekunden lang. Meiste gültige Begriffe gewinnen.',
+          answer: 'Keine Doppelnennungen.' },
+        { id: 'f_story', cat: 'story', title: '3-Emoji-Showdown',
+          prompt: 'Alle tippen in 30 Sekunden exakt 3 Emojis zu „Freitagabend in 3 Sekunden eskaliert“. Geheime Abstimmung kürt den Sieger.',
+          answer: 'Exakt 3 Emojis.' },
+        { id: 'f_chaos', cat: 'chaos', title: 'Bluff-Fakt: Eiffelturm',
+          prompt: 'Alle raten gleichzeitig: Wie hoch ist der Eiffelturm inklusive Antenne in Metern? Die beiden nächsten Tipps gewinnen.',
+          answer: '330 Meter.' }
+      ];
+
+      /* ======================================================================
+         5. SYNTHETIC WEB AUDIO (Safe Fallback)
+         ====================================================================== */
+      const Sound = {
+        ctx: null,
+        enabled: true,
+        ensure() {
+          if (!this.enabled) return null;
+          try {
+            if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+              this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(function () {});
+            }
+            return this.ctx;
+          } catch (e) { return null; }
+        },
+        tone(freq, dur, vol, type) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          try {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            g.gain.setValueAtTime(vol || 0.05, ctx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + dur);
+          } catch (e) {}
+        },
+        tick(s) { this.tone(950 + (s || 0.5) * 400, 0.03, 0.025, 'triangle'); },
+        rattle() { this.tone(1700, 0.04, 0.03, 'square'); },
+        drop() { this.tone(240, 0.09, 0.07, 'sine'); },
+        chime() { this.tone(523, 0.16, 0.05, 'sine'); setTimeout(() => this.tone(659, 0.22, 0.05, 'sine'), 85); },
+        penalty() { this.tone(190, 0.25, 0.07, 'sawtooth'); },
+        gong() { this.tone(330, 0.35, 0.06, 'sine'); }
+      };
+
+      /* ======================================================================
+         6. STATE
+         ====================================================================== */
+      function loadSaved() {
+        try {
+          const raw = SafeStorage.get(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+
+      const saved = loadSaved();
+      const savedSettings = saved?.settings || {};
+      const defaultPlayers = ['Crisha', 'Jana', 'Fabian', 'Matteo'].map((name, i) => ({
+        id: 'p' + (i + 1), name, color: PLAYER_COLORS[i], drinks: i !== 1
+      }));
+
+      function loadTasks() {
+        if (!Array.isArray(saved?.tasks) || !saved.tasks.length) return DEFAULT_TASKS.slice();
+        const library = saved.tasks.map(normalizeTask).filter(Boolean);
+        if (saved.contentVersion === 2) return library.length ? library : DEFAULT_TASKS.slice();
+        let nextId = Math.max(...DEFAULT_TASKS.map(t => t.id), ...library.map(t => t.id));
+        const newTasks = DEFAULT_TASKS.filter(t => t.id >= 61);
+        const reserved = new Set(newTasks.map(t => t.id));
+        library.forEach(t => { if (reserved.has(t.id)) t.id = ++nextId; });
+        return library.concat(newTasks);
+      }
+
+      const state = {
+        view: 'setup', // 'setup' | 'game' | 'finale' | 'podium'
+        settings: {
+          mode: savedSettings.mode || 'fun',
+          drinkIntensity: saved && saved.settings && saved.settings.drinkIntensity ? saved.settings.drinkIntensity : 'moderat',
+          totalRounds: saved && saved.settings && saved.settings.totalRounds ? saved.settings.totalRounds : 3,
+          passPerPlayer: saved && saved.settings && typeof saved.settings.passPerPlayer === 'number' ? saved.settings.passPerPlayer : 0,
+          autoOpenTask: saved && saved.settings && typeof saved.settings.autoOpenTask === 'boolean' ? saved.settings.autoOpenTask : true,
+          wheelMode: savedSettings.wheelMode === 'table' ? 'table' : 'digital',
+          allowLongBall: !!savedSettings.allowLongBall,
+          sound: saved && saved.settings && typeof saved.settings.sound === 'boolean' ? saved.settings.sound : true
+        },
+        tasks: loadTasks(),
+        customPenalties: (saved && Array.isArray(saved.customPenalties)) ? saved.customPenalties : [],
+
+        setupPlayers: Array.isArray(saved?.setupPlayers) && saved.setupPlayers.length >= 3 && saved.setupPlayers.length <= 5
+          ? saved.setupPlayers
+          : defaultPlayers,
+        setupGmId: saved?.setupGmId || 'p1',
+
+        players: [],
+        gmId: 'p1',
+        bankChips: 10,
+        round: 1,
+        turnIndex: 0,
+        usedTaskIds: [],
+        usedPenaltyIds: [],
+        lastTaskTags: [],
+        lastDuelPair: null,
+        duelCounts: {},
+
+        landedField: null,
+        currentTask: null,
+        previewPenalty: null,
+        duelOpponentId: null,
+        duelRolling: false,
+        duelDisplayName: '',
+        duelSlotId: null,
+        autoOpenTimerId: null,
+
+        filmWinnerId: null,
+        worstBuyGuesserId: null,
+        worstBuyDone: false,
+        expertTopic: '',
+        chaosLoserId: null,
+        chaosGroupMode: false,
+        parityPick: null,
+        parityStake: false,
+        accomplices: {},
+
+        timerDur: 0,
+        timerLeft: 0,
+        timerRunning: false,
+        timerId: null,
+
+        blindPhase: 'idle',
+        blindStartTs: 0,
+        blindTimes: { a: null, b: null },
+
+        reactPhase: 'idle',
+        reactTimeout: null,
+        reactGoTs: 0,
+        reactMsg: '',
+
+        penaltyQueue: [],
+        activePenalty: null,
+
+        finaleStep: 1,
+        finaleTask: null,
+        finaleBets: {},
+        finaleResults: {},
+
+        overlay: null,
+        drawerTab: 'options', // 'options' | 'penalties' | 'tasks' | 'players'
+        penaltyFilter: 'all',
+        taskSearch: '',
+        taskFilter: 'all'
+      };
+
+      Sound.enabled = state.settings.sound;
+
+      function persist() {
+        try {
+          SafeStorage.set(STORAGE_KEY, JSON.stringify({
+            contentVersion: 2,
+            settings: state.settings,
+            tasks: state.tasks,
+            customPenalties: state.customPenalties,
+            setupPlayers: state.setupPlayers,
+            setupGmId: state.setupGmId
+          }));
+        } catch (e) {}
+      }
+
+      /* ======================================================================
+         7. HELPERS
+         ====================================================================== */
+      function esc(s) {
+        return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (m) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+        });
+      }
+
+      function toast(msg) {
+        const root = document.getElementById('toast-root');
+        if (!root) return;
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        root.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 220);
+        }, 2100);
+      }
+
+      function getAllPenalties() { return state.customPenalties.concat(DEFAULT_PENALTIES); }
+      function getActive() { return state.players[state.turnIndex] || state.players[0]; }
+      function getGM() { return state.players.find(p => p.id === state.gmId) || state.players[0]; }
+      function getOpponent() { return state.players.find(p => p.id === state.duelOpponentId) || null; }
+
+      function normalizeTask(t) {
+        if (!t || !Object.hasOwn(CATEGORIES, t.cat)) return null;
+        const id = Number(t.id);
+        const title = typeof t.title === 'string' ? t.title.trim() : '';
+        const prompt = typeof t.prompt === 'string' ? t.prompt.trim() : '';
+        if (!Number.isSafeInteger(id) || id < 1 || [34, 41, 42].includes(id) || !title || !prompt) return null;
+        const tier = Number(t.tier);
+        const timer = Number.isInteger(t.timer) && t.timer > 0 && t.timer <= 600
+          ? t.timer
+          : (['ball', 'blind10', 'reaction'].includes(t.timer) ? t.timer : null);
+        return {
+          id, title, prompt, cat: t.cat,
+          tier: [1, 2, 3, 4].includes(tier) ? tier : 2,
+          status: t.status === 'open' ? 'open' : 'confirmed',
+          mode: t.mode === 'party' ? 'party' : 'both',
+          tags: Array.isArray(t.tags) ? t.tags.filter(tag => typeof tag === 'string') : [],
+          enabled: t.enabled !== false,
+          requiresLongBall: !!t.requiresLongBall || timer === 'ball',
+          timer: t.cat !== 'duell' && ['blind10', 'reaction'].includes(timer) ? null : timer,
+          rule: typeof t.rule === 'string' ? t.rule : 'Nach Absprache spielen.',
+          goal: typeof t.goal === 'string' ? t.goal : 'Nach Absprache bewerten.'
+        };
+      }
+
+      function getSipCount(entry) {
+        const base = Number(entry.baseSips) || 2;
+        const bonus = INTENSITY_BONUS[state.settings.drinkIntensity] || 0;
+        return Math.max(1, Math.min(3, base + bonus));
+      }
+
+      function formatSips(entry) {
+        const n = getSipCount(entry);
+        return n === 1 ? '1 Schluck' : (n + ' Schlücke');
+      }
+
+      function formatDrinkText(entry) {
+        return String(entry.drink || '').replace('{s}', formatSips(entry));
+      }
+
+      function randomExpertTopic(exclude) {
+        const pool = exclude ? EXPERT_TOPICS.filter(t => t !== exclude) : EXPERT_TOPICS;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function clearAsync() {
+        if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+        state.timerRunning = false;
+        if (state.duelSlotId) { clearInterval(state.duelSlotId); state.duelSlotId = null; }
+        state.duelRolling = false;
+        if (state.reactTimeout) { clearTimeout(state.reactTimeout); state.reactTimeout = null; }
+        if (state.autoOpenTimerId) { clearTimeout(state.autoOpenTimerId); state.autoOpenTimerId = null; }
+      }
+
+      function isTaskEligible(t) {
+        if (t.enabled === false) return false;
+        if (state.settings.mode === 'fun' && t.mode === 'party') return false;
+        if (t.requiresLongBall && !(state.settings.wheelMode === 'table' && state.settings.allowLongBall)) return false;
+        return true;
+      }
+
+      function drawTask(catId, excludeId) {
+        let pool = state.tasks.filter(t => isTaskEligible(t) && t.cat === catId);
+        if (excludeId && pool.length > 1) pool = pool.filter(t => t.id !== excludeId);
+        let unused = pool.filter(t => state.usedTaskIds.indexOf(t.id) === -1);
+        if (!unused.length) {
+          const ids = new Set(pool.map(t => t.id));
+          state.usedTaskIds = state.usedTaskIds.filter(id => !ids.has(id));
+          unused = pool;
+        }
+        const cdTags = ['galerie', 'bluff'].filter(tag => state.lastTaskTags.indexOf(tag) !== -1);
+        if (cdTags.length) {
+          const cooled = unused.filter(t => !(t.tags || []).some(tag => cdTags.indexOf(tag) !== -1));
+          if (cooled.length) unused = cooled;
+        }
+        return unused[Math.floor(Math.random() * unused.length)] || null;
+      }
+
+      function drawPenalty(tier, excludeId) {
+        const safeTier = [1, 2, 3, 4].indexOf(tier) !== -1 ? tier : 2;
+        let pool = getAllPenalties().filter(p => p.tier === safeTier);
+        if (!pool.length) pool = getAllPenalties();
+        if (excludeId && pool.length > 1) pool = pool.filter(p => p.id !== excludeId);
+        let unused = pool.filter(p => state.usedPenaltyIds.indexOf(p.id) === -1);
+        if (!unused.length) {
+          const ids = pool.map(p => p.id);
+          state.usedPenaltyIds = state.usedPenaltyIds.filter(id => ids.indexOf(id) === -1);
+          unused = pool.slice();
+        }
+        const pick = unused[Math.floor(Math.random() * unused.length)] || pool[0];
+        state.usedPenaltyIds.push(pick.id);
+        return pick;
+      }
+
+      /* ======================================================================
+         8. TWO-BODY PHYSICS CANVAS ROULETTE WHEEL
+         ====================================================================== */
+      const wheels = {};
+
+      function unmountWheel(id) {
+        if (!wheels[id]) return;
+        cancelAnimationFrame(wheels[id].raf);
+        delete wheels[id];
+      }
+
+      function fieldPicker(selectedNum) {
+        const table = state.settings.wheelMode === 'table';
+        const hint = table ? 'Kugel anrollen und das gelandete Feld wählen' : 'Feld manuell wählen';
+        return '<div class="col" style="gap:8px;"><div class="section-label" style="margin-bottom:0;">' + hint + '</div>' +
+          '<div class="field-grid">' + WHEEL_LAYOUT.map(f => {
+            const cat = CATEGORIES[f.cat];
+            return '<button class="field-btn ' + (table ? 'field-btn-large ' : '') + (selectedNum === f.num ? 'selected' : '') +
+              '" data-field="' + f.num + '" aria-label="Feld ' + f.num + ' · ' + cat.short +
+              '" type="button"><span class="tabular">' + f.num + '</span><span class="bar" style="background:' + cat.color + ';"></span></button>';
+          }).join('') + '</div>' +
+          '<div class="row field-legend">' + Object.values(CATEGORIES).map(cat =>
+            '<span class="row" style="gap:4px;"><span class="dot" style="background:' + cat.color + ';"></span>' + cat.short + '</span>'
+          ).join('') + '</div></div>';
+      }
+
+      function wheelControls(id, selectedNum, action) {
+        const digital = state.settings.wheelMode === 'digital';
+        return (digital
+          ? '<div class="wheel-wrap"><canvas id="' + id + '" aria-hidden="true"></canvas></div>' + action
+          : '') + fieldPicker(selectedNum);
+      }
+
+      function bindWheelControls(container, id, result, selectedNum) {
+        container.querySelectorAll('button[data-field]').forEach(button => {
+          button.onclick = () => result(WHEEL_LAYOUT[Number(button.dataset.field) - 1], true);
+        });
+        const spin = container.querySelector('[data-spin]');
+        const wheel = mountWheel(id, {
+          selectedNum,
+          onResult: result,
+          onSpin() {
+            if (spin) { spin.disabled = true; spin.textContent = 'Kugel rollt …'; }
+            container.querySelectorAll('button[data-field], button[data-ft], #btn-open-landed').forEach(button => { button.disabled = true; });
+          }
+        });
+        if (spin && wheel) spin.onclick = () => wheel.spin(1.05);
+      }
+
+      function mountWheel(canvasId, opts) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return null;
+        unmountWheel(canvasId);
+
+        const rect = canvas.getBoundingClientRect();
+        const fallbackW = canvas.clientWidth > 0 ? canvas.clientWidth : (rect.width > 0 ? rect.width : 300);
+
+        const inst = {
+          canvas: canvas,
+          ctx: canvas.getContext('2d'),
+          wheelAngle: 0,
+          wheelVel: 0,
+          ballAngle: -Math.PI / 2,
+          ballVel: 0,
+          ballR: 0.875,
+          pocketR: 0.65,
+          spinning: false,
+          dropping: false,
+          bounceT: 0,
+          lockedIdx: -1,
+          selectedIdx: opts && opts.selectedNum ? WHEEL_LAYOUT.findIndex(f => f.num === opts.selectedNum) : -1,
+          lastFret: -1,
+          size: Math.max(1, Math.round(fallbackW)),
+          dpr: Math.min(window.devicePixelRatio || 1, 2.5),
+          lastTs: 0,
+          raf: null
+        };
+
+        canvas.width = Math.round(inst.size * inst.dpr);
+        canvas.height = Math.round(inst.size * inst.dpr);
+
+        const sl = (Math.PI * 2) / 12;
+        if (inst.selectedIdx >= 0) {
+          inst.ballAngle = inst.wheelAngle + inst.selectedIdx * sl + sl / 2;
+          inst.ballR = inst.pocketR;
+        }
+
+        function loop(ts) {
+          const dt = inst.lastTs ? Math.min(0.05, (ts - inst.lastTs) / 1000) : 0.016;
+          inst.lastTs = ts;
+
+          if (inst.spinning) {
+            inst.wheelAngle += inst.wheelVel * dt;
+            inst.wheelVel *= Math.pow(0.67, dt);
+
+            if (!inst.dropping) {
+              inst.ballAngle += inst.ballVel * dt;
+              inst.ballVel *= Math.pow(0.50, dt);
+
+              if (Math.abs(inst.ballVel) < 8.6) {
+                const t = Math.max(0, Math.min(1, (8.6 - Math.abs(inst.ballVel)) / 6.0));
+                inst.ballR = 0.875 - t * (0.875 - inst.pocketR);
+              }
+              if (inst.ballR < 0.78) {
+                const rel = (((inst.ballAngle - inst.wheelAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                const fIdx = Math.floor(rel / sl) % 12;
+                if (fIdx !== inst.lastFret) {
+                  inst.lastFret = fIdx;
+                  Sound.tick(Math.min(1, Math.abs(inst.ballVel) / 16));
+                }
+              }
+              if (Math.abs(inst.ballVel) < 2.15 && inst.ballR <= inst.pocketR + 0.035) {
+                inst.dropping = true;
+                const rel = (((inst.ballAngle - inst.wheelAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                inst.lockedIdx = Math.floor(rel / sl) % 12;
+                inst.bounceT = 0;
+                Sound.drop();
+              }
+            } else {
+              inst.bounceT += dt;
+              const target = inst.wheelAngle + inst.lockedIdx * sl + sl / 2;
+              const diff = Math.atan2(Math.sin(target - inst.ballAngle), Math.cos(target - inst.ballAngle));
+              inst.ballAngle += diff * Math.min(1, dt * 11);
+              inst.ballR = inst.pocketR + Math.abs(Math.sin(inst.bounceT * 14)) * 0.02 * Math.exp(-inst.bounceT * 5.2);
+
+              if (inst.bounceT > 0.65 && Math.abs(inst.wheelVel) < 0.45) {
+                inst.spinning = false;
+                inst.wheelVel = 0;
+                inst.selectedIdx = inst.lockedIdx;
+                inst.ballR = inst.pocketR;
+                inst.ballAngle = target;
+                drawWheel(inst);
+                opts.onResult(WHEEL_LAYOUT[inst.selectedIdx]);
+                return;
+              }
+            }
+          } else if (inst.selectedIdx >= 0) {
+            inst.ballAngle = inst.wheelAngle + inst.selectedIdx * sl + sl / 2;
+          }
+
+          drawWheel(inst);
+          inst.raf = requestAnimationFrame(loop);
+        }
+
+        inst.spin = function (pwr) {
+          if (inst.spinning || inst.selectedIdx >= 0) return;
+          Sound.ensure();
+          inst.spinning = true;
+          inst.dropping = false;
+          inst.selectedIdx = -1;
+          inst.lastFret = -1;
+          inst.lastTs = 0;
+          inst.wheelAngle = Math.random() * Math.PI * 2;
+          const mult = pwr || 1;
+          inst.wheelVel = (1.9 + Math.random() * 1.1) * mult;
+          inst.ballVel = -(14.8 + Math.random() * 4.5) * Math.min(1.25, mult);
+          inst.ballR = 0.875;
+          opts.onSpin();
+          inst.raf = requestAnimationFrame(loop);
+        };
+
+        let drag = null;
+        canvas.onpointerdown = function (e) {
+          if (!inst.spinning) drag = { x: e.clientX, y: e.clientY, t: performance.now() };
+        };
+        canvas.onpointerup = function (e) {
+          if (!drag || inst.spinning) return;
+          const dist = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
+          const dt = Math.max(40, performance.now() - drag.t);
+          if (dist > 20) {
+            inst.spin(Math.min(1.4, Math.max(0.85, (dist / dt) * 0.85)));
+          } else {
+            inst.spin(1);
+          }
+          drag = null;
+        };
+        canvas.onpointercancel = () => { drag = null; };
+
+        drawWheel(inst);
+        wheels[canvasId] = inst;
+        return inst;
+      }
+
+      function drawWheel(inst) {
+        const ctx = inst.ctx;
+        if (!ctx) return;
+        const S = inst.size;
+        const R = S / 2;
+        const sl = (Math.PI * 2) / 12;
+
+        ctx.save();
+        ctx.scale(inst.dpr, inst.dpr);
+        ctx.clearRect(0, 0, S, S);
+        ctx.translate(R, R);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, R * 0.968, 0, Math.PI * 2);
+        ctx.fillStyle = '#14171c';
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = '#c9a962';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, R * 0.92, 0, Math.PI * 2);
+        ctx.fillStyle = '#0d0f12';
+        ctx.fill();
+
+        for (let i = 0; i < 12; i++) {
+          ctx.save();
+          ctx.rotate((i * Math.PI) / 6);
+          ctx.translate(R * 0.82, 0);
+          ctx.beginPath();
+          ctx.moveTo(0, -R * 0.014);
+          ctx.lineTo(R * 0.02, 0);
+          ctx.lineTo(0, R * 0.014);
+          ctx.lineTo(-R * 0.02, 0);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(201,169,98,0.85)';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.rotate(inst.wheelAngle);
+        const rOut = R * 0.755;
+        const rIn = R * 0.34;
+
+        WHEEL_LAYOUT.forEach(function (f, idx) {
+          const c = CATEGORIES[f.cat];
+          const a0 = idx * sl;
+          const a1 = a0 + sl;
+          const am = a0 + sl / 2;
+
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a0) * rIn, Math.sin(a0) * rIn);
+          ctx.arc(0, 0, rOut, a0, a1);
+          ctx.arc(0, 0, rIn, a1, a0, true);
+          ctx.closePath();
+          ctx.fillStyle = c.color;
+          ctx.fill();
+
+          if (idx === inst.selectedIdx && !inst.spinning) {
+            ctx.fillStyle = 'rgba(255,255,255,0.18)';
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a0) * rIn, Math.sin(a0) * rIn);
+          ctx.lineTo(Math.cos(a0) * rOut, Math.sin(a0) * rOut);
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.save();
+          ctx.rotate(am);
+          ctx.translate(R * 0.56, 0);
+          ctx.rotate(Math.PI / 2);
+          ctx.font = '700 ' + Math.round(R * 0.13) + 'px Cinzel, Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = c.ink;
+          ctx.fillText(String(f.num), 0, 0);
+          if (f.num % 2 === 0) {
+            ctx.beginPath();
+            ctx.arc(0, R * 0.09, Math.max(1.8, R * 0.012), 0, Math.PI * 2);
+            ctx.fillStyle = c.ink;
+            ctx.globalAlpha = 0.72;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+          ctx.restore();
+        });
+
+        ctx.beginPath();
+        ctx.arc(0, 0, rIn, 0, Math.PI * 2);
+        ctx.fillStyle = '#14171c';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(201,169,98,0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.font = '600 10.5px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = inst.spinning ? '#8d94a0' : '#c9a962';
+        ctx.fillText(inst.spinning ? '···' : (inst.selectedIdx >= 0 ? WHEEL_LAYOUT[inst.selectedIdx].num : 'DREHEN'), 0, 0);
+
+        const bR = R * inst.ballR;
+        const bx = Math.cos(inst.ballAngle) * bR;
+        const by = Math.sin(inst.ballAngle) * bR;
+        const bs = R * 0.042;
+        ctx.beginPath();
+        ctx.arc(bx + 1.5, by + 1.8, bs, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fill();
+        const bg = ctx.createRadialGradient(bx - bs * 0.3, by - bs * 0.3, bs * 0.1, bx, by, bs);
+        bg.addColorStop(0, '#ffffff');
+        bg.addColorStop(0.55, '#d5dae2');
+        bg.addColorStop(1, '#4c5462');
+        ctx.beginPath();
+        ctx.arc(bx, by, bs, 0, Math.PI * 2);
+        ctx.fillStyle = bg;
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      /* ======================================================================
+         9. GAMEPLAY FLOW & CUSTOM TASK LOGIC
+         ====================================================================== */
+      function setView(name) {
+        if (name !== 'game') unmountWheel('game-wheel');
+        if (name !== 'finale') unmountWheel('finale-wheel');
+        state.view = name;
+        ['setup', 'game', 'finale'].forEach(function (v) {
+          const el = document.getElementById('view-' + v);
+          if (!el) return;
+          const active = (v === name) || (name === 'podium' && v === 'finale');
+          el.classList.toggle('active', active);
+        });
+      }
+
+      function syncSetupUI() {
+        const isParty = state.settings.mode === 'party';
+        const table = state.settings.wheelMode === 'table';
+        document.getElementById('hdr-status').textContent = 'Setup';
+        document.getElementById('mode-fun').classList.toggle('active', !isParty);
+        document.getElementById('mode-party').classList.toggle('active', isParty);
+        document.getElementById('setup-intensity-wrap').classList.toggle('hidden', !isParty);
+        ['moderat', 'party', 'eskalation'].forEach(function (k) {
+          document.getElementById('int-' + k).classList.toggle('active', state.settings.drinkIntensity === k);
+        });
+        document.getElementById('rnd-2').classList.toggle('active', state.settings.totalRounds === 2);
+        document.getElementById('rnd-3').classList.toggle('active', state.settings.totalRounds === 3);
+        document.getElementById('btn-open-tasks').textContent = 'Aufgaben (' + state.tasks.length + ')';
+        document.getElementById('wheel-digital').classList.toggle('active', !table);
+        document.getElementById('wheel-table').classList.toggle('active', table);
+        document.getElementById('wheel-help').textContent = table
+          ? 'Dreh am Tisch und tippe die gelandete Zahl in der App an.'
+          : 'Das Rad dreht direkt in der App.';
+        document.getElementById('ball-option').classList.toggle('hidden', !table);
+        document.getElementById('wheel-long-ball').checked = state.settings.allowLongBall;
+
+        const list = document.getElementById('setup-players-list');
+        list.innerHTML = state.setupPlayers.map(function (p, i) {
+          const isGm = state.setupGmId === p.id;
+          return '<div class="player-row">' +
+            '<span class="dot" style="background:' + p.color + ';"></span>' +
+            '<input data-pidx="' + i + '" aria-label="Name für Spieler ' + (i + 1) + '" value="' + esc(p.name) + '" maxlength="16" />' +
+            '<button class="toggle-pill ' + (isGm ? 'gold' : '') + '" data-gm="' + p.id + '" type="button">GM</button>' +
+            (isParty ? '<button class="toggle-pill ' + (p.drinks ? 'gold' : 'clean') + '" data-drk="' + i + '" type="button">' + (p.drinks ? 'Drinks' : 'Clean') + '</button>' : '') +
+            (state.setupPlayers.length > 3 ? '<button class="icon-btn" style="width:32px;height:32px;" data-rem="' + i + '" aria-label="Spieler ' + (i + 1) + ' entfernen" type="button">✕</button>' : '') +
+            '</div>';
+        }).join('');
+
+        list.querySelectorAll('input[data-pidx]').forEach(function (inp) {
+          inp.oninput = function () { state.setupPlayers[Number(inp.dataset.pidx)].name = inp.value; persist(); };
+        });
+        list.querySelectorAll('button[data-gm]').forEach(function (btn) {
+          btn.onclick = function () { state.setupGmId = btn.dataset.gm; persist(); syncSetupUI(); };
+        });
+        list.querySelectorAll('button[data-drk]').forEach(function (btn) {
+          btn.onclick = function () {
+            const idx = Number(btn.dataset.drk);
+            state.setupPlayers[idx].drinks = !state.setupPlayers[idx].drinks;
+            persist();
+            syncSetupUI();
+          };
+        });
+        list.querySelectorAll('button[data-rem]').forEach(function (btn) {
+          btn.onclick = function () {
+            state.setupPlayers.splice(Number(btn.dataset.rem), 1);
+            if (!state.setupPlayers.some(p => p.id === state.setupGmId)) state.setupGmId = state.setupPlayers[0].id;
+            persist();
+            syncSetupUI();
+          };
+        });
+        document.getElementById('btn-add-player').classList.toggle('hidden', state.setupPlayers.length >= 5);
+      }
+
+      function startGame() {
+        if (state.setupPlayers.length < 3) { toast('Mindestens 3 Spieler nötig.'); return; }
+        if (!state.tasks.some(isTaskEligible)) { toast('Aktiviere mindestens eine passende Aufgabe.'); return; }
+        Sound.ensure();
+        state.players = state.setupPlayers.map(function (p, i) {
+          return {
+            id: p.id,
+            name: p.name.trim() || 'Spieler ' + (i + 1),
+            color: p.color,
+            drinks: !!p.drinks,
+            score: 0,
+            chips: 2,
+            passesLeft: state.settings.passPerPlayer,
+            penalties: 0,
+            wins: 0,
+            duelWins: 0
+          };
+        });
+        state.gmId = state.players.some(p => p.id === state.setupGmId) ? state.setupGmId : state.players[0].id;
+        state.bankChips = Math.max(0, CHIP_POOL_TOTAL - state.players.length * 2);
+        state.round = 1;
+        state.turnIndex = 0;
+        state.usedTaskIds = [];
+        state.usedPenaltyIds = [];
+        state.lastTaskTags = [];
+        state.lastDuelPair = null;
+        state.duelCounts = {};
+        state.accomplices = {};
+        state.landedField = null;
+        state.currentTask = null;
+        state.penaltyQueue = [];
+        state.activePenalty = null;
+        setView('game');
+        renderGame();
+        Sound.chime();
+      }
+
+      function openTaskForField(num, excludeId) {
+        const f = WHEEL_LAYOUT.find(x => x.num === num);
+        if (!f) return;
+        clearAsync();
+        state.landedField = f;
+        const task = drawTask(f.cat, excludeId);
+        if (!task) { renderGame(); return; }
+
+        state.currentTask = task;
+        if (state.usedTaskIds.indexOf(task.id) === -1) state.usedTaskIds.push(task.id);
+        state.lastTaskTags = (task.tags || []).slice();
+        state.filmWinnerId = null;
+        state.worstBuyGuesserId = null;
+        state.worstBuyDone = false;
+        state.chaosLoserId = null;
+        state.chaosGroupMode = false;
+        state.parityPick = null;
+        state.parityStake = false;
+        state.duelOpponentId = null;
+        state.duelDisplayName = '';
+        state.expertTopic = task.id === 27 ? randomExpertTopic() : '';
+
+        const tier = f.cat === 'chaos' ? 4 : Math.max(task.tier, Math.min(3, state.round));
+        state.previewPenalty = drawPenalty(tier);
+
+        if (typeof task.timer === 'number' || task.id === 36) {
+          state.timerDur = task.id === 36 ? 30 : task.timer;
+          state.timerLeft = state.timerDur;
+        }
+        if (task.timer === 'blind10') {
+          state.blindPhase = 'idle';
+          state.blindTimes = { a: null, b: null };
+        }
+        if (task.timer === 'reaction') {
+          state.reactPhase = 'idle';
+          state.reactMsg = '';
+        }
+
+        if (task.cat === 'duell') runDuelSlot(false);
+        else renderGame();
+      }
+
+      function runDuelSlot(excludeCurrent) {
+        const act = getActive();
+        let others = state.players.filter(p => p.id !== act.id);
+        if (excludeCurrent && state.duelOpponentId && others.length > 1) {
+          others = others.filter(p => p.id !== state.duelOpponentId);
+        }
+        if (others.length > 1 && state.lastDuelPair) {
+          const noRep = others.filter(p => [act.id, p.id].sort().join('__') !== state.lastDuelPair);
+          if (noRep.length) others = noRep;
+        }
+        others.sort((a, b) => (state.duelCounts[a.id] || 0) - (state.duelCounts[b.id] || 0));
+        const minC = state.duelCounts[others[0].id] || 0;
+        const pool = others.filter(p => (state.duelCounts[p.id] || 0) === minC);
+        const target = pool[Math.floor(Math.random() * pool.length)];
+
+        if (state.duelSlotId) { clearInterval(state.duelSlotId); state.duelSlotId = null; }
+        state.duelRolling = true;
+        state.duelOpponentId = target.id;
+        state.duelDisplayName = '';
+        state.blindPhase = 'idle';
+        state.blindTimes = { a: null, b: null };
+        if (state.reactTimeout) clearTimeout(state.reactTimeout);
+        state.reactTimeout = null;
+        state.reactPhase = 'idle';
+        state.reactMsg = '';
+        renderGame();
+        let ticks = 0;
+
+        state.duelSlotId = setInterval(function () {
+          ticks += 1;
+          const rnd = others[ticks % others.length];
+          const el = document.getElementById('duel-opp-name');
+          if (el) el.textContent = rnd.name;
+          Sound.tick(0.4);
+          if (ticks >= 9) {
+            clearInterval(state.duelSlotId);
+            state.duelSlotId = null;
+            state.duelRolling = false;
+            state.duelDisplayName = target.name;
+            state.lastDuelPair = [act.id, target.id].sort().join('__');
+            state.duelCounts[target.id] = (state.duelCounts[target.id] || 0) + 1;
+            Sound.chime();
+            renderGame();
+          }
+        }, 90);
+      }
+
+      function nextTurn() {
+        clearAsync();
+        state.landedField = null;
+        state.currentTask = null;
+        state.previewPenalty = null;
+        state.duelOpponentId = null;
+        state.turnIndex += 1;
+        if (state.turnIndex >= state.players.length) {
+          state.turnIndex = 0;
+          state.round += 1;
+        }
+        delete state.accomplices[getActive().id];
+        if (state.round > state.settings.totalRounds) {
+          if (state.settings.totalRounds === 3) startFinale();
+          else {
+            state.finaleBets = {};
+            addEndBonuses();
+            setView('podium');
+            renderFinale();
+          }
+          return;
+        }
+        renderGame();
+      }
+
+      function accompliceOf(player) {
+        return state.players.filter(other => other !== player &&
+          (state.accomplices[player.id] === other.id || state.accomplices[other.id] === player.id));
+      }
+
+      function awardPoints(player, points) {
+        player.score += points;
+        if (points > 0) accompliceOf(player).forEach(partner => { partner.score += 1; });
+      }
+
+      function queuePenalties(entries) {
+        const queued = new Map(entries.map(entry => [entry.player.id, entry]));
+        entries.forEach(entry => {
+          accompliceOf(entry.player).forEach(partner => {
+            if (!queued.has(partner.id)) queued.set(partner.id, { player: partner, tier: entry.tier, pointLoss: 0 });
+          });
+        });
+        state.penaltyQueue = [...queued.values()];
+        showNextPenalty(true);
+      }
+
+      function resolveOutcome(outcome) {
+        if (state.activePenalty || !state.currentTask || state.duelRolling) return;
+        clearAsync();
+        const act = getActive();
+        const t = state.currentTask;
+        const catId = state.landedField ? state.landedField.cat : t.cat;
+        const isT3 = state.round >= 3 || t.tier >= 3;
+        const tier = catId === 'chaos' ? 4 : Math.max(t.tier, Math.min(3, state.round));
+
+        if (catId === 'duell') {
+          const opp = getOpponent();
+          if (outcome === 'winA') {
+            awardPoints(act, 3);
+            act.wins += 1;
+            act.duelWins += 1;
+            if (state.bankChips > 0) { state.bankChips -= 1; act.chips += 1; toast(act.name + ' +3 Pkt. · +1 Chip'); }
+            else toast(act.name + ' +3 Pkt.');
+            Sound.chime();
+            if (opp) queuePenalties([{ player: opp, tier: tier, pointLoss: 0 }]);
+            else nextTurn();
+          } else {
+            if (opp) {
+              awardPoints(opp, 2);
+              opp.wins += 1;
+              opp.duelWins += 1;
+              if (state.bankChips > 0) { state.bankChips -= 1; opp.chips += 1; toast(opp.name + ' +2 Pkt. · +1 Chip'); }
+              else toast(opp.name + ' +2 Pkt.');
+            }
+            Sound.chime();
+            queuePenalties([{ player: act, tier: tier, pointLoss: 0 }]);
+          }
+          return;
+        }
+
+        if (catId === 'chaos') {
+          if (outcome === 'win') {
+            awardPoints(act, 5);
+            act.wins += 1;
+            const take = Math.min(t.id === 32 && state.parityStake ? 3 : 2, state.bankChips);
+            state.bankChips -= take;
+            act.chips += take;
+            Sound.chime();
+            toast(act.name + ' +5 Pkt.' + (take ? ' · +' + take + ' Chips' : ''));
+            nextTurn();
+          } else {
+            Sound.penalty();
+            if (t.id === 44 && state.chaosGroupMode) {
+              queuePenalties(state.players.map(p => ({ player: p, tier: 4, pointLoss: 0 })));
+            } else if ([31, 44].includes(t.id) && state.chaosLoserId) {
+              const target = state.players.find(p => p.id === state.chaosLoserId) || act;
+              queuePenalties([{ player: target, tier: 4, pointLoss: 0 }]);
+            } else {
+              const loss = act.score > 0 ? 1 : 0;
+              act.score = Math.max(0, act.score - 1);
+              queuePenalties([{ player: act, tier: 4, pointLoss: loss }]);
+            }
+          }
+          return;
+        }
+
+        if (outcome === 'win') {
+          const pts = catId === 'show' ? (isT3 ? 4 : 3) : (isT3 ? 3 : 2);
+          awardPoints(act, pts);
+          act.wins += 1;
+          Sound.chime();
+          toast(act.name + ' +' + pts + ' Pkt.');
+          nextTurn();
+        } else {
+          Sound.penalty();
+          queuePenalties([{ player: act, tier: tier, pointLoss: 0 }]);
+        }
+      }
+
+      /* ======================================================================
+         10. RENDER GAME & TASK CARD
+         ====================================================================== */
+      function renderGame() {
+        unmountWheel('game-wheel');
+        const act = getActive();
+        const roundLbl = state.round === 1 ? 'R1 · Leicht' : (state.round === 2 ? 'R2 · Mittel' : 'R3 · Schwer');
+        document.getElementById('hdr-status').textContent = roundLbl;
+
+        const strip = '<div class="strip">' + state.players.map(function (p) {
+          return '<button class="strip-item ' + (p.id === act.id ? 'active' : '') + '" type="button" data-open-players="1">' +
+            '<div class="strip-name"><span class="dot" style="background:' + p.color + ';width:7px;height:7px;"></span><span>' + esc(p.name) + '</span></div>' +
+            '<div class="strip-nums tabular"><span class="strip-pts">' + p.score + ' Pkt.</span><span>' + p.chips + 'C</span></div>' +
+            '</button>';
+        }).join('') + '</div>';
+
+        const container = document.getElementById('view-game');
+        if (!state.currentTask) {
+          const lf = state.landedField;
+          const eligible = lf && state.tasks.some(t => t.cat === lf.cat && isTaskEligible(t));
+          const landed = lf
+            ? '<div class="landed-banner" role="status"><div><strong>Feld ' + lf.num + ' · ' + CATEGORIES[lf.cat].name + '</strong><div style="font-size:12px;color:var(--gold);margin-top:4px;">' +
+              (eligible ? (lf.num % 2 === 0 ? 'Gerade' : 'Ungerade') + ' · ' + (lf.num <= 6 ? '1–6' : '7–12') : 'Keine aktive Aufgabe für dieses Feld') +
+              '</div></div><button id="btn-open-landed" class="btn-primary" style="width:auto;min-height:42px;" type="button">' + (eligible ? 'Aufgabe öffnen' : 'Noch mal drehen') + '</button></div>'
+            : '';
+          container.innerHTML = strip +
+            '<div class="view-intro"><h1 class="turn-name">' + esc(act.name) + ' ist dran</h1><p>Spielleitung ' + esc(getGM().name) + ' · Bank ' + state.bankChips + '/' + CHIP_POOL_TOTAL + '</p></div>' +
+            (state.settings.wheelMode === 'table' ? landed : '') +
+            wheelControls('game-wheel', lf?.num, lf ? landed : '<button data-spin id="btn-spin-wheel" class="btn-primary" type="button">Drehen</button>');
+
+          bindWheelControls(container, 'game-wheel', (f, manual) => {
+            if (manual) { openTaskForField(f.num); return; }
+            state.landedField = f;
+            renderGame();
+            if (state.settings.autoOpenTask && state.tasks.some(t => t.cat === f.cat && isTaskEligible(t))) {
+              state.autoOpenTimerId = setTimeout(() => {
+                state.autoOpenTimerId = null;
+                if (state.view === 'game' && !state.currentTask && state.landedField === f) openTaskForField(f.num);
+              }, 750);
+            }
+          }, lf?.num);
+          const ol = document.getElementById('btn-open-landed');
+          if (ol) ol.onclick = () => {
+            if (eligible) openTaskForField(lf.num);
+            else { state.landedField = null; renderGame(); }
+          };
+        } else {
+          container.innerHTML = strip + buildTaskCardHtml();
+          bindTaskCardEvents();
+        }
+
+        container.querySelectorAll('[data-open-players]').forEach(function (b) {
+          b.onclick = function () { openOverlay('players'); };
+        });
+      }
+
+      function buildTaskCardHtml() {
+        const act = getActive();
+        const opp = getOpponent();
+        const f = state.landedField;
+        const cat = CATEGORIES[f.cat];
+        const t = state.currentTask;
+        const effTier = f.cat === 'chaos' ? 4 : Math.max(t.tier, Math.min(3, state.round));
+        const isT3 = state.round >= 3 || t.tier >= 3;
+        const prevPen = state.previewPenalty || drawPenalty(effTier);
+        
+        let timerHtml = '';
+        if (typeof t.timer === 'number' || t.id === 36) {
+          timerHtml = '<div class="col" style="gap:7px;">' +
+            (t.id === 36 ? '<label class="row">Gebot in Sekunden <input id="auction-seconds" class="input" style="width:78px;" type="number" min="10" max="60" step="1" value="' + state.timerDur + '"' + (state.timerRunning ? ' disabled' : '') + ' /></label>' : '') +
+            '<div class="between"><span id="timer-val" class="tabular" style="font-size:16px;font-weight:600;">' + state.timerLeft + ' s</span>' +
+            '<div class="row" style="gap:6px;"><button id="timer-btn" class="btn-ghost" style="min-height:36px;" type="button">' + (state.timerRunning ? 'Pause' : 'Start') + '</button><button id="timer-reset" class="btn-ghost" style="min-height:36px;" type="button">Reset</button></div></div>' +
+            '<div class="timer-track"><div id="timer-bar" class="timer-fill" style="width:' + Math.max(0, (state.timerLeft / Math.max(1, state.timerDur)) * 100) + '%;"></div></div></div>';
+        } else if (t.timer === 'ball') {
+          timerHtml = '<div style="text-align:center;"><span class="mini-badge gold">Solange die Kugel rollt</span></div>';
+        } else if (t.timer === 'blind10') {
+          const revealed = state.blindPhase === 'done';
+          const dA = revealed ? state.blindTimes.a.toFixed(2).replace('.', ',') + ' s' : '—';
+          const dB = revealed ? state.blindTimes.b.toFixed(2).replace('.', ',') + ' s' : '—';
+          let winTxt = '';
+          if (revealed) {
+            const diffA = Math.round(Math.abs(state.blindTimes.a - 10) * 100);
+            const diffB = Math.round(Math.abs(state.blindTimes.b - 10) * 100);
+            winTxt = diffA === diffB
+              ? 'Gleichstand. Wiederholt das Duell.'
+              : (diffA < diffB ? act.name : (opp ? opp.name : 'Gegner')) + ' liegt näher an 10,00 s';
+          }
+          timerHtml = '<div class="card col" style="background:var(--surface);gap:8px;padding:12px;">' +
+            '<div class="between" style="font-size:12.5px;"><span>' + esc(act.name) + ': <strong class="tabular">' + dA + '</strong></span><span>' + esc(opp ? opp.name : 'Gegner') + ': <strong class="tabular">' + dB + '</strong></span></div>' +
+            (state.blindPhase === 'idle' ? '<button class="btn-secondary" data-blind="startA" type="button">Start: ' + esc(act.name) + '</button>' : '') +
+            (state.blindPhase === 'a' ? '<button class="btn-primary" data-blind="stopA" type="button">Blind stoppen (' + esc(act.name) + ')</button>' : '') +
+            (state.blindPhase === 'bReady' ? '<button class="btn-secondary" data-blind="startB" type="button">Start: ' + esc(opp ? opp.name : 'Gegner') + '</button>' : '') +
+            (state.blindPhase === 'b' ? '<button class="btn-primary" data-blind="stopB" type="button">Blind stoppen (' + esc(opp ? opp.name : 'Gegner') + ')</button>' : '') +
+            (state.blindPhase === 'done' ? '<div style="text-align:center;color:var(--gold);font-size:13px;font-weight:600;">' + esc(winTxt) + '</div><button class="btn-link" data-blind="reset" type="button">Neu starten</button>' : '') +
+            '</div>';
+        } else if (t.timer === 'reaction') {
+          const go = state.reactPhase === 'go';
+          timerHtml = '<div class="col" style="gap:8px;">' +
+            '<div class="reaction-arena">' +
+            '<button class="reaction-pad ' + (go ? 'go' : '') + '" data-react="a" type="button" ' + (state.reactPhase === 'idle' || state.reactPhase === 'done' ? 'disabled' : '') + '>' + esc(act.name) + (go ? ' — TIPPEN!' : '') + '</button>' +
+            '<div class="reaction-divider"></div>' +
+            '<button class="reaction-pad ' + (go ? 'go' : '') + '" data-react="b" type="button" ' + (state.reactPhase === 'idle' || state.reactPhase === 'done' ? 'disabled' : '') + '>' + esc(opp ? opp.name : 'Gegner') + (go ? ' — TIPPEN!' : '') + '</button>' +
+            '</div>' +
+            (state.reactMsg ? '<div style="text-align:center;font-size:13px;font-weight:600;color:var(--gold);">' + esc(state.reactMsg) + '</div>' : '') +
+            '<button id="btn-react-start" class="btn-secondary" type="button">' + (state.reactPhase === 'idle' ? 'Reaktions-Duell starten' : 'Noch einmal starten') + '</button>' +
+            '</div>';
+        }
+
+        let outcomeHtml = '';
+        if (t.id === 32) {
+          outcomeHtml = state.parityPick
+            ? '<div class="card col"><strong>Tipp: ' + (state.parityPick === 'even' ? 'Gerade' : 'Ungerade') + (state.parityStake ? ' · 1 Chip gesetzt' : '') + '</strong>' +
+              wheelControls('game-wheel', null, '<button data-spin class="btn-primary" type="button">Für die Wette drehen</button>') + '</div>'
+            : '<div class="col"><label class="row"><input id="parity-stake" type="checkbox"' + (act.chips ? '' : ' disabled') + ' /> Einen Chip extra setzen</label>' +
+              '<div class="grid-2"><button data-parity="even" class="btn-ok" type="button">Gerade</button><button data-parity="odd" class="btn-ok" type="button">Ungerade</button></div></div>';
+        } else if (t.id === 39) {
+          outcomeHtml = '<div class="col"><div class="block-label">Komplizen wählen</div><div class="grid-2">' +
+            state.players.filter(p => p !== act).map(p => '<button data-accomplice="' + p.id + '" class="btn-ghost" type="button">' + esc(p.name) + '</button>').join('') + '</div></div>';
+        } else if (t.id === 12) {
+          const others = state.players.filter(p => p.id !== act.id);
+          outcomeHtml = '<div class="col" style="gap:8px;">' +
+            '<div class="block-label" style="margin-bottom:0;">Bester Filmtitel wählen (+2 Pkt. &amp; +1 Chip)</div>' +
+            '<div class="grid-2">' + others.map(p => '<button class="btn-ghost ' + (state.filmWinnerId === p.id ? 'active' : '') + '" data-film="' + p.id + '" type="button">' + esc(p.name) + '</button>').join('') + '</div>' +
+            '<button id="btn-film-ok" class="btn-primary" type="button">Gewinner küren</button>' +
+            '</div>';
+        } else if (t.id === 22) {
+          const others = state.players.filter(p => p.id !== act.id);
+          if (!state.worstBuyDone) {
+            outcomeHtml = '<button id="btn-wb-step1" class="btn-ok" style="width:100%;" type="button">Kauf &amp; echten Preis genannt (+2 Pkt.)</button>';
+          } else {
+            outcomeHtml = '<div class="col" style="gap:8px;">' +
+              '<div class="block-label" style="margin-bottom:0;">Wer lag am nächsten? (+2 Pkt. Bonus)</div>' +
+              '<div class="filter-row"><button class="chip ' + (!state.worstBuyGuesserId ? 'active' : '') + '" data-wbg="" type="button">Niemand</button>' +
+              others.map(p => '<button class="chip ' + (state.worstBuyGuesserId === p.id ? 'active' : '') + '" data-wbg="' + p.id + '" type="button">' + esc(p.name) + '</button>').join('') +
+              '</div><button id="btn-wb-finish" class="btn-primary" type="button">Weiter</button></div>';
+          }
+        } else if (f.cat === 'show' || t.id === 27) {
+          const okLabel = t.id === 27 ? 'Jury: Überzeugend (+' + (isT3 ? 4 : 3) + ')' : 'Jury: Gut (Geschafft +' + (isT3 ? 4 : 3) + ')';
+          const failLabel = t.id === 27 ? 'Jury: Durchschaut (Strafe)' : 'Jury: Schwach (Gescheitert)';
+          outcomeHtml = '<div class="col" style="gap:6px;"><div class="block-label" style="margin-bottom:0;text-align:center;">Jury-Wertung</div><div class="grid-2">' +
+            '<button id="btn-res-win" class="btn-ok" type="button">' + okLabel + '</button>' +
+            '<button id="btn-res-fail" class="btn-fail" type="button">' + failLabel + '</button></div></div>';
+        } else if (f.cat === 'duell') {
+          outcomeHtml = '<div class="grid-2">' +
+            '<button id="btn-res-wina" class="btn-ok" type="button">' + esc(act.name) + ' gewinnt (+3)</button>' +
+            '<button id="btn-res-winb" class="btn-ok" type="button">' + esc(opp ? opp.name : 'Gegner') + ' gewinnt (+2)</button></div>';
+        } else if (f.cat === 'chaos') {
+          outcomeHtml = ([31, 44].includes(t.id)
+            ? '<div class="col" style="gap:6px;">' + (t.id === 44 ? '<div class="seg seg-2"><button id="c44-single" class="' + (!state.chaosGroupMode ? 'active' : '') + '" type="button">Einzelstrafe</button><button id="c44-group" class="' + (state.chaosGroupMode ? 'active' : '') + '" type="button">Ganze Gruppe</button></div>' : '<div class="block-label">Wer war zuletzt?</div>') +
+              (!state.chaosGroupMode ? '<div class="filter-row">' + state.players.map(p => '<button class="chip ' + (state.chaosLoserId === p.id ? 'active' : '') + '" data-c44p="' + p.id + '" type="button">' + esc(p.name) + '</button>').join('') + '</div>' : '') + '</div>'
+            : '') +
+            '<div class="grid-2"><button id="btn-res-win" class="btn-ok" type="button">Geschafft (+5)</button><button id="btn-res-fail" class="btn-fail" type="button">' +
+            ([31, 44].includes(t.id) ? 'Strafe auslosen' : 'Gescheitert (−1)') + '</button></div>';
+        } else {
+          outcomeHtml = '<div class="grid-2">' +
+            '<button id="btn-res-win" class="btn-ok" type="button">Geschafft (+' + (isT3 ? 3 : 2) + ')</button>' +
+            '<button id="btn-res-fail" class="btn-fail" type="button">Gescheitert</button></div>';
+        }
+
+        const passLabel = act.passesLeft > 0 ? 'Pass nutzen (' + act.passesLeft + ')' : (t.id === 12 ? 'Aussetzen' : 'Ablehnen · Ersatz ziehen');
+        const canRedraw = state.tasks.some(other => other.id !== t.id && other.cat === t.cat && isTaskEligible(other));
+
+        return '<div class="card col" style="gap:12px;">' +
+          '<div class="between"><span class="cat-pill"><span class="dot" style="background:' + cat.color + ';width:8px;height:8px;"></span>' + cat.name + ' · Feld ' + f.num + '</span><span style="font-size:12px;color:var(--muted);">' + TIER_META[effTier].label + '</span></div>' +
+          '<h2 class="task-title">' + esc(t.title) + '</h2>' +
+          (f.cat === 'duell'
+            ? '<div class="duel-box"><div class="duel-versus"><div class="duel-player"><span class="dot" style="background:' + act.color + ';"></span>' + esc(act.name) + '</div><span class="duel-vs">vs</span><div class="duel-player"><span class="dot" style="background:' + (opp && !state.duelRolling ? opp.color : 'var(--muted)') + ';"></span><span id="duel-opp-name">' + esc(state.duelRolling ? (state.duelDisplayName || '…') : (opp ? opp.name : '—')) + '</span></div></div><button id="btn-duel-reroll" class="btn-link" style="padding:2px;min-height:24px;font-size:12px;" type="button">Neu auslosen</button></div>'
+            : '') +
+          (t.id === 27
+            ? '<div class="duel-box" style="border-color:rgba(158,42,59,0.55);text-align:center;"><div class="block-label" style="margin-bottom:0;">Zufälliges Thema</div><div style="font-size:16px;font-weight:700;color:var(--gold);padding:3px 0;">' + esc(state.expertTopic) + '</div><button id="btn-new-topic" class="btn-link" style="padding:2px;min-height:24px;font-size:12px;" type="button">Neues Thema</button></div>'
+            : '') +
+          '<p class="task-prompt">' + esc(t.prompt) + '</p>' +
+          '<details class="task-details"><summary>Regeln, Wertung und Einsatz</summary>' +
+          '<p>' + esc(t.rule) + '</p><p>' + esc(t.goal) + '</p>' +
+          (t.id === 12 ? '' : '<p><strong>Mögliche Strafe:</strong> ' + esc(prevPen.clean) + '</p>') + '</details>' +
+          (timerHtml ? '<fieldset class="task-actions" ' + (state.duelRolling ? 'disabled' : '') + '>' + timerHtml + '</fieldset>' : '') +
+          '<fieldset class="task-actions" ' + (state.duelRolling ? 'disabled' : '') + '>' + outcomeHtml + '</fieldset>' +
+          '<div class="row" style="justify-content:center;gap:10px;padding-top:2px;">' +
+          (canRedraw && !state.worstBuyDone && !state.parityPick ? '<button id="btn-skip" class="btn-link" type="button">Andere Aufgabe</button>' : '') +
+          (!state.worstBuyDone && !state.parityPick && !state.duelRolling ? '<button id="btn-pass-refuse" class="btn-link" type="button">' + passLabel + '</button>' : '') +
+          '</div></div>';
+      }
+
+      function bindTaskCardEvents() {
+        const g = id => document.getElementById(id);
+        const game = g('view-game');
+        game.querySelectorAll('[data-parity]').forEach(button => button.onclick = () => {
+          state.parityPick = button.dataset.parity;
+          state.parityStake = g('parity-stake').checked;
+          renderGame();
+        });
+        if (state.currentTask.id === 32 && state.parityPick) bindWheelControls(game, 'game-wheel', f => {
+          const hit = state.parityPick === (f.num % 2 === 0 ? 'even' : 'odd');
+          if (!hit && state.parityStake && getActive().chips > 0) {
+            getActive().chips -= 1;
+            state.bankChips += 1;
+          }
+          toast('Feld ' + f.num + (hit ? ' · Treffer' : ' · Daneben'));
+          resolveOutcome(hit ? 'win' : 'fail');
+        });
+        game.querySelectorAll('[data-accomplice]').forEach(button => button.onclick = () => {
+          state.accomplices[getActive().id] = button.dataset.accomplice;
+          toast('Pakt geschlossen');
+          nextTurn();
+        });
+        if (g('btn-duel-reroll')) g('btn-duel-reroll').onclick = function () { runDuelSlot(true); };
+        if (g('btn-new-topic')) g('btn-new-topic').onclick = function () { state.expertTopic = randomExpertTopic(state.expertTopic); renderGame(); };
+
+        if (g('timer-btn')) g('timer-btn').onclick = function () {
+          if (state.timerRunning) { clearInterval(state.timerId); state.timerId = null; state.timerRunning = false; }
+          else {
+            const auction = g('auction-seconds');
+            if (auction) {
+              const time = Math.max(10, Math.min(60, Math.round(Number(auction.value) || 30)));
+              if (time !== state.timerDur) state.timerLeft = time;
+              state.timerDur = time;
+              auction.value = time;
+              auction.disabled = true;
+            }
+            if (state.timerLeft <= 0) state.timerLeft = state.timerDur;
+            state.timerRunning = true;
+            if (g('timer-val')) g('timer-val').textContent = state.timerLeft + ' s';
+            const deadline = performance.now() + state.timerLeft * 1000;
+            state.timerId = setInterval(function () {
+              state.timerLeft = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+              if (state.timerLeft <= 0) {
+                state.timerLeft = 0; clearInterval(state.timerId); state.timerId = null; state.timerRunning = false;
+                if (g('auction-seconds')) g('auction-seconds').disabled = false;
+                Sound.gong(); toast('Zeit abgelaufen');
+              }
+              const v = g('timer-val'), b = g('timer-bar'), btn = g('timer-btn');
+              if (v) v.textContent = state.timerLeft + ' s';
+              if (b) b.style.width = Math.max(0, (state.timerLeft / Math.max(1, state.timerDur)) * 100) + '%';
+              if (btn) btn.textContent = state.timerRunning ? 'Pause' : 'Start';
+            }, 150);
+          }
+          if (g('auction-seconds')) g('auction-seconds').disabled = state.timerRunning;
+          g('timer-btn').textContent = state.timerRunning ? 'Pause' : 'Start';
+        };
+        if (g('timer-reset')) g('timer-reset').onclick = function () {
+          if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+          state.timerRunning = false; state.timerLeft = state.timerDur; renderGame();
+        };
+
+        document.querySelectorAll('button[data-blind]').forEach(function (btn) {
+          btn.onclick = function () {
+            const act = btn.dataset.blind;
+            if (act === 'startA') { state.blindPhase = 'a'; state.blindStartTs = performance.now(); }
+            else if (act === 'stopA') { state.blindTimes.a = (performance.now() - state.blindStartTs) / 1000; state.blindPhase = 'bReady'; Sound.drop(); }
+            else if (act === 'startB') { state.blindPhase = 'b'; state.blindStartTs = performance.now(); }
+            else if (act === 'stopB') { state.blindTimes.b = (performance.now() - state.blindStartTs) / 1000; state.blindPhase = 'done'; Sound.chime(); }
+            else { state.blindPhase = 'idle'; state.blindTimes = { a: null, b: null }; }
+            renderGame();
+          };
+        });
+
+        if (g('btn-react-start')) g('btn-react-start').onclick = function () {
+          if (state.reactTimeout) clearTimeout(state.reactTimeout);
+          state.reactPhase = 'wait'; state.reactMsg = 'Warten auf Grün …'; renderGame();
+          state.reactTimeout = setTimeout(function () {
+            state.reactPhase = 'go'; state.reactGoTs = performance.now(); state.reactMsg = 'JETZT TIPPEN!'; Sound.chime(); renderGame();
+          }, 1400 + Math.random() * 2600);
+        };
+        document.querySelectorAll('button[data-react]').forEach(function (btn) {
+          btn.onclick = function () {
+            const side = btn.dataset.react;
+            const act = getActive();
+            const opp = getOpponent();
+            const nameA = act.name, nameB = opp ? opp.name : 'Gegner';
+            if (state.reactPhase === 'wait') {
+              clearTimeout(state.reactTimeout); state.reactTimeout = null; state.reactPhase = 'done';
+              state.reactMsg = 'Fehlstart! ' + (side === 'a' ? nameB : nameA) + ' gewinnt'; Sound.penalty(); renderGame();
+            } else if (state.reactPhase === 'go') {
+              const ms = Math.round(performance.now() - state.reactGoTs);
+              state.reactPhase = 'done';
+              state.reactMsg = (side === 'a' ? nameA : nameB) + ' gewinnt (' + ms + ' ms)'; Sound.chime(); renderGame();
+            }
+          };
+        });
+
+        document.querySelectorAll('button[data-film]').forEach(function (b) {
+          b.onclick = function () { state.filmWinnerId = b.dataset.film; renderGame(); };
+        });
+        if (g('btn-film-ok')) g('btn-film-ok').onclick = function () {
+          if (!state.filmWinnerId) { toast('Bitte einen Gewinner wählen.'); return; }
+          const act = getActive();
+          const win = state.players.find(p => p.id === state.filmWinnerId);
+          if (win) {
+            awardPoints(win, 2); win.wins += 1;
+            if (state.bankChips > 0) { state.bankChips -= 1; win.chips += 1; }
+          }
+          awardPoints(act, 1);
+          Sound.chime();
+          toast((win ? win.name : 'Sieger') + ' +2 Pkt. · ' + act.name + ' +1 Pkt.');
+          nextTurn();
+        };
+
+        if (g('btn-wb-step1')) g('btn-wb-step1').onclick = function () {
+          const act = getActive();
+          awardPoints(act, 2); act.wins += 1; state.worstBuyDone = true; Sound.chime(); toast(act.name + ' +2 Pkt.'); renderGame();
+        };
+        document.querySelectorAll('button[data-wbg]').forEach(function (b) {
+          b.onclick = function () { state.worstBuyGuesserId = b.dataset.wbg || null; renderGame(); };
+        });
+        if (g('btn-wb-finish')) g('btn-wb-finish').onclick = function () {
+          if (state.worstBuyGuesserId) {
+            const p = state.players.find(x => x.id === state.worstBuyGuesserId);
+            if (p) { awardPoints(p, 2); toast(p.name + ' +2 Tipp-Bonus'); }
+          }
+          nextTurn();
+        };
+
+        if (g('c44-single')) g('c44-single').onclick = function () { state.chaosGroupMode = false; renderGame(); };
+        if (g('c44-group')) g('c44-group').onclick = function () { state.chaosGroupMode = true; renderGame(); };
+        document.querySelectorAll('button[data-c44p]').forEach(function (b) {
+          b.onclick = function () { state.chaosLoserId = b.dataset.c44p; renderGame(); };
+        });
+
+        if (g('btn-res-win')) g('btn-res-win').onclick = function () { resolveOutcome('win'); };
+        if (g('btn-res-fail')) g('btn-res-fail').onclick = function () { resolveOutcome('fail'); };
+        if (g('btn-res-wina')) g('btn-res-wina').onclick = function () { resolveOutcome('winA'); };
+        if (g('btn-res-winb')) g('btn-res-winb').onclick = function () { resolveOutcome('winB'); };
+
+        if (g('btn-skip')) g('btn-skip').onclick = function () {
+          if (state.landedField) openTaskForField(state.landedField.num, state.currentTask.id);
+        };
+        if (g('btn-pass-refuse')) g('btn-pass-refuse').onclick = function () {
+          const act = getActive();
+          if (act.passesLeft > 0) { act.passesLeft -= 1; toast('PASS genutzt (' + act.name + ')'); nextTurn(); }
+          else if (state.currentTask.id === 12) nextTurn();
+          else {
+            clearAsync();
+            queuePenalties([{ player: act, tier: state.previewPenalty.tier, pointLoss: 0 }]);
+          }
+        };
+      }
+
+      /* ======================================================================
+         11. PUNISHMENT MODAL
+         ====================================================================== */
+      function showNextPenalty(advanceAfter) {
+        const next = state.penaltyQueue.shift();
+        if (!next) {
+          state.activePenalty = null;
+          document.getElementById('modal-root').innerHTML = '';
+          if (advanceAfter) nextTurn();
+          return;
+        }
+        if (typeof next.player.penalties === 'number') next.player.penalties += 1;
+        const entry = (state.previewPenalty && state.previewPenalty.tier === next.tier && !state.activePenalty)
+          ? state.previewPenalty : drawPenalty(next.tier);
+        state.activePenalty = { player: next.player, tier: next.tier, pointLoss: next.pointLoss || 0, entry: entry, showClean: true, advanceAfter: advanceAfter, isTest: false };
+        renderPenaltyModal();
+      }
+
+      function renderPenaltyModal() {
+        const ap = state.activePenalty;
+        if (!ap) return;
+        const p = ap.player;
+        const isParty = state.settings.mode === 'party';
+        const useDrink = isParty && !!p.drinks && !ap.showClean;
+        const root = document.getElementById('modal-root');
+        root.innerHTML = '<div class="backdrop center"><div class="sheet modal">' +
+          '<div class="sheet-head" style="justify-content:center;border-bottom:none;padding-bottom:4px;">' +
+          '<span style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);">' + (ap.isTest ? 'Test-Strafe' : 'Konsequenz') + ' · ' + TIER_META[ap.tier].label + '</span></div>' +
+          '<div class="sheet-body" style="padding-top:6px;">' +
+          '<div class="row" style="justify-content:center;"><span class="dot" style="background:' + p.color + ';width:11px;height:11px;"></span><span style="font-size:22px;font-weight:700;">' + esc(p.name) + '</span></div>' +
+          (ap.pointLoss > 0 ? '<div style="text-align:center;"><span class="mini-badge danger tabular">−' + ap.pointLoss + ' Pkt.</span></div>' : '') +
+          '<div class="punish-box ' + (useDrink ? '' : 'clean') + '">' +
+          '<div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:' + (useDrink ? 'var(--gold)' : 'var(--muted)') + ';">' + esc(ap.entry.title) + '</div>' +
+          (useDrink
+            ? '<div class="punish-text">' + esc(formatDrinkText(ap.entry)) + '</div><button id="pm-toggle-clean" class="btn-link" type="button">Alkoholfreie Aufgabe wählen</button>'
+            : '<div class="punish-text">' + esc(ap.entry.clean) + '</div>' + (isParty && p.drinks ? '<button id="pm-toggle-clean" class="btn-link" type="button">Drink-Option anzeigen</button>' : '')) +
+          '</div>' +
+          '<div class="grid-2"><button id="pm-reroll" class="btn-secondary" type="button">Neu ziehen</button><button id="pm-done" class="btn-primary" type="button">' + (ap.isTest ? 'Schließen' : (state.penaltyQueue.length ? 'Nächste Person' : 'Weiter')) + '</button></div>' +
+          (ap.isTest ? '' : '<button id="pm-skip" class="btn-link" type="button">Strafe auslassen</button>') +
+          '</div></div></div>';
+
+        const tc = document.getElementById('pm-toggle-clean');
+        if (tc) tc.onclick = function () { ap.showClean = !ap.showClean; renderPenaltyModal(); };
+        document.getElementById('pm-reroll').onclick = function () { ap.entry = drawPenalty(ap.tier, ap.entry.id); Sound.rattle(); renderPenaltyModal(); };
+        const closePenalty = () => {
+          const adv = ap.advanceAfter;
+          if (state.penaltyQueue.length) showNextPenalty(adv);
+          else { state.activePenalty = null; root.innerHTML = ''; if (adv) nextTurn(); }
+        };
+        document.getElementById('pm-done').onclick = closePenalty;
+        const skip = document.getElementById('pm-skip');
+        if (skip) skip.onclick = closePenalty;
+      }
+
+      /* ======================================================================
+         12. SETTINGS DRAWER (Options | Strafen | Aufgaben | Spieler)
+         ====================================================================== */
+      function openOverlay(tab) {
+        state.overlay = 'drawer';
+        state.drawerTab = tab || 'options';
+        renderOverlay();
+      }
+
+      function closeOverlay() {
+        state.overlay = null;
+        document.getElementById('overlay-root').innerHTML = '';
+        if (state.view === 'setup') syncSetupUI();
+        else if (state.view === 'game' && !wheels['game-wheel']?.spinning) renderGame();
+      }
+
+      function taskListHtml() {
+        const query = state.taskSearch.trim().toLowerCase();
+        const tasks = state.tasks.filter(t => (state.taskFilter === 'all' || t.cat === state.taskFilter) &&
+          (t.id + ' ' + t.title + ' ' + t.prompt).toLowerCase().includes(query));
+        if (!tasks.length) return '<p style="font-size:13px;color:var(--muted);">Keine passenden Aufgaben gefunden.</p>';
+        return tasks.map(t => '<div class="item-card ' + (t.enabled === false ? 'disabled' : '') + '"><div class="between"><div class="row" style="gap:5px;"><span class="mini-badge tabular">#' + t.id +
+          '</span><span class="mini-badge">' + CATEGORIES[t.cat].short + '</span>' + (t.requiresLongBall ? '<span class="mini-badge danger">Kugel</span>' : '') +
+          '</div><button class="toggle-pill ' + (t.enabled !== false ? 'gold' : '') + '" data-ttog="' + t.id + '" type="button">' + (t.enabled !== false ? 'An' : 'Aus') + '</button></div><strong style="font-size:13px;">' +
+          esc(t.title) + '</strong><div style="font-size:12px;color:var(--muted);">' + esc(t.prompt) + '</div></div>').join('');
+      }
+
+      function renderOverlay() {
+        const root = document.getElementById('overlay-root');
+        if (!state.overlay) { root.innerHTML = ''; return; }
+        const inGame = state.view === 'game' || state.view === 'finale';
+        let body = '';
+
+        if (state.drawerTab === 'options') {
+          body = '<div class="between"><span style="font-size:13.5px;">Sound-Effekte</span><button id="opt-sound" class="toggle-pill ' + (state.settings.sound ? 'gold' : '') + '" type="button">' + (state.settings.sound ? 'An' : 'Aus') + '</button></div>' +
+            '<div class="between"><span style="font-size:13.5px;">Auto-Aufgabe nach Dreh</span><button id="opt-auto" class="toggle-pill ' + (state.settings.autoOpenTask ? 'gold' : '') + '" type="button">' + (state.settings.autoOpenTask ? 'An' : 'Aus') + '</button></div>' +
+            '<div class="col" style="gap:6px;"><div class="section-label" style="margin-bottom:0;">PASS pro Spieler</div><div class="seg seg-3">' +
+            [0, 1, 2].map(function (v) { return '<button data-pass="' + v + '" class="' + (state.settings.passPerPlayer === v ? 'active' : '') + '" type="button">' + v + (v === 0 ? ' (Strafe)' : '') + '</button>'; }).join('') +
+            '</div></div>' +
+            (inGame ? '<div class="divider"></div><button id="opt-reset" class="btn-fail" type="button">Neues Spiel (Setup)</button>' : '');
+        } else if (state.drawerTab === 'players') {
+          const plist = inGame ? state.players : state.setupPlayers;
+          const tbl = inGame ? plist.reduce((a, p) => a + p.chips, 0) : 0;
+          body = (inGame ? '<div class="between" style="font-size:12px;color:var(--muted);"><span>18-Chip-Bank</span><span class="tabular" style="color:var(--gold);">Bank: ' + state.bankChips + ' · Tisch: ' + tbl + '</span></div>' : '') +
+            '<div class="col" style="gap:8px;">' + plist.map(function (p) {
+              return '<div class="item-card"><div class="between"><div class="row"><span class="dot" style="background:' + p.color + ';"></span><strong>' + esc(p.name) + '</strong></div>' +
+                '<div class="row" style="gap:6px;"><button class="toggle-pill ' + ((inGame ? state.gmId : state.setupGmId) === p.id ? 'gold' : '') + '" data-dgm="' + p.id + '" type="button">GM</button>' +
+                (state.settings.mode === 'party' ? '<button class="toggle-pill ' + (p.drinks ? 'gold' : 'clean') + '" data-ddrk="' + p.id + '" type="button">' + (p.drinks ? 'Drinks' : 'Clean') + '</button>' : '') +
+                '</div></div>' +
+                (inGame ? '<div class="between" style="font-size:12px;"><span class="tabular">' + p.score + ' Pkt.</span><div class="row" style="gap:5px;"><button class="btn-ghost" style="min-height:32px;padding:2px 9px;" data-dc="' + p.id + ':-1" type="button">−1 Bank</button><span class="tabular" style="color:var(--gold);min-width:24px;text-align:center;">' + p.chips + 'C</span><button class="btn-ghost" style="min-height:32px;padding:2px 9px;" data-dc="' + p.id + ':1" type="button">+1 Bank</button></div></div>' : '') +
+                '</div>';
+            }).join('') + '</div>';
+        } else if (state.drawerTab === 'penalties') {
+          const all = getAllPenalties();
+          const filtered = state.penaltyFilter === 'all' ? all : all.filter(p => p.tier === Number(state.penaltyFilter));
+          const party = state.settings.mode === 'party';
+          body = '<p style="font-size:13px;color:var(--muted);">Jede Strafe hat eine alkoholfreie Aufgabe.' + (party ? ' Im Party-Modus kannst du optional zur Drink-Variante wechseln.' : '') + '</p>' +
+            (party ? '<div class="seg seg-3">' + ['moderat', 'party', 'eskalation'].map(k => '<button data-pint="' + k + '" class="' + (state.settings.drinkIntensity === k ? 'active' : '') + '" type="button">' + INTENSITY_LABELS[k] + '</button>').join('') + '</div>' : '') +
+            '<button id="btn-test-pen" class="btn-primary" style="min-height:42px;" type="button">Test-Strafe ziehen</button>' +
+            '<div class="filter-row"><button class="chip ' + (state.penaltyFilter === 'all' ? 'active' : '') + '" data-pf="all" type="button">Alle</button>' +
+            [1,2,3,4].map(t => '<button class="chip ' + (state.penaltyFilter === String(t) ? 'active' : '') + '" data-pf="' + t + '" type="button">' + TIER_META[t].label + '</button>').join('') + '</div>' +
+            '<div class="col" style="gap:7px;max-height:260px;overflow-y:auto;">' + filtered.map(p => '<div class="item-card"><div class="between"><strong style="font-size:13px;">' + esc(p.title) + '</strong><span class="mini-badge gold">' + TIER_META[p.tier].label + '</span></div><div style="font-size:12px;">' + esc(p.clean) + '</div>' + (party ? '<div style="font-size:12px;color:var(--muted);">' + esc(formatDrinkText(p)) + '</div>' : '') + '</div>').join('') + '</div>' +
+            '<form id="form-add-pen" class="col" style="gap:7px;"><div class="section-label" style="margin-bottom:0;">+ Eigene Strafe</div>' +
+            '<div class="grid-2"><select id="cp-tier"><option value="1">Leicht</option><option value="2" selected>Mittel</option><option value="3">Schwer</option><option value="4">Chaos</option></select><input id="cp-title" class="input" placeholder="Titel" required /></div>' +
+            '<input id="cp-drink" class="input" placeholder="Drink ({s} = Schlücke)" /><input id="cp-clean" class="input" placeholder="Clean-Aktion" required /><button class="btn-secondary" type="submit">Speichern</button></form>';
+        } else {
+          body = '<div style="font-size:12px;color:var(--gold);text-align:center;font-weight:600;">Gesamt: ' + state.tasks.length + ' Aufgaben</div>' +
+            '<input id="tm-search" class="input" placeholder="Suchen (#ID, Titel, Text)…" value="' + esc(state.taskSearch) + '" />' +
+            '<div class="filter-row">' + [['all','Alle'],['duell','Duell'],['story','Story'],['raetsel','Rätsel'],['show','Show'],['chaos','Chaos']].map(x => '<button class="chip ' + (state.taskFilter === x[0] ? 'active' : '') + '" data-tf="' + x[0] + '" type="button">' + x[1] + '</button>').join('') + '</div>' +
+            '<div id="task-library-list" class="col" style="gap:7px;max-height:240px;overflow-y:auto;">' + taskListHtml() + '</div>' +
+            '<form id="form-add-task" class="col" style="gap:6px;"><div class="section-label" style="margin-bottom:0;">+ Eigene Aufgabe</div>' +
+            '<div class="grid-3"><select id="nt-cat"><option value="duell">Duell</option><option value="story">Story</option><option value="raetsel">Rätsel</option><option value="show">Show</option><option value="chaos">Chaos</option></select><select id="nt-tier"><option value="1">T1</option><option value="2" selected>T2</option><option value="3">T3</option><option value="4">T4</option></select><select id="nt-mode"><option value="both">Both</option><option value="party">Party</option></select></div>' +
+            '<input id="nt-title" class="input" placeholder="Titel" required /><input id="nt-prompt" class="input" placeholder="Aufgabe" required /><button class="btn-secondary" type="submit">Hinzufügen</button></form>' +
+            '<div class="grid-2"><button id="tm-export" class="btn-secondary" type="button">JSON Export</button><button id="tm-import" class="btn-secondary" type="button">JSON Import</button></div>' +
+            '<textarea id="tm-json" placeholder="JSON-Array für Import einfügen…"></textarea>' +
+            '<button id="tm-reset" class="btn-ghost" type="button">Standardaufgaben wiederherstellen</button>';
+        }
+
+        root.innerHTML = '<div class="backdrop" id="ov-bg"><div class="sheet">' +
+          '<div class="sheet-head"><span>Einstellungen</span><button id="ov-close" class="icon-btn" aria-label="Einstellungen schließen" type="button">✕</button></div>' +
+          '<div style="padding:10px 14px 0;"><div class="seg" style="grid-template-columns:repeat(4,1fr);">' +
+          [['options','Optionen'],['penalties','Strafen'],['tasks','Aufgaben'],['players','Spieler']].map(x => '<button data-tab="' + x[0] + '" class="' + (state.drawerTab === x[0] ? 'active' : '') + '" style="font-size:11.5px;" type="button">' + x[1] + '</button>').join('') +
+          '</div></div><div class="sheet-body">' + body + '</div></div></div>';
+
+        document.getElementById('ov-bg').onclick = function (e) { if (e.target.id === 'ov-bg') closeOverlay(); };
+        document.getElementById('ov-close').onclick = closeOverlay;
+        root.querySelectorAll('button[data-tab]').forEach(b => b.onclick = function () { state.drawerTab = b.dataset.tab; renderOverlay(); });
+
+        const g = id => document.getElementById(id);
+        if (g('opt-sound')) g('opt-sound').onclick = function () { state.settings.sound = !state.settings.sound; Sound.enabled = state.settings.sound; persist(); renderOverlay(); };
+        if (g('opt-auto')) g('opt-auto').onclick = function () { state.settings.autoOpenTask = !state.settings.autoOpenTask; persist(); renderOverlay(); };
+        root.querySelectorAll('button[data-pass]').forEach(b => b.onclick = function () { state.settings.passPerPlayer = Number(b.dataset.pass); persist(); renderOverlay(); });
+        if (g('opt-reset')) g('opt-reset').onclick = function () {
+          if (!window.confirm('Laufende Partie beenden und zum Setup zurückkehren?')) return;
+          clearAsync();
+          setView('setup');
+          closeOverlay();
+        };
+
+        root.querySelectorAll('button[data-dgm]').forEach(b => b.onclick = function () {
+          if (inGame) state.gmId = b.dataset.dgm;
+          else { state.setupGmId = b.dataset.dgm; persist(); }
+          renderOverlay();
+        });
+        root.querySelectorAll('button[data-ddrk]').forEach(b => b.onclick = function () {
+          const pl = (inGame ? state.players : state.setupPlayers).find(x => x.id === b.dataset.ddrk);
+          if (pl) pl.drinks = !pl.drinks;
+          if (!inGame) persist();
+          renderOverlay();
+        });
+        root.querySelectorAll('button[data-dc]').forEach(b => b.onclick = function () {
+          const parts = b.dataset.dc.split(':');
+          const pl = state.players.find(x => x.id === parts[0]);
+          const d = Number(parts[1]);
+          if (!pl) return;
+          if (d > 0) { if (state.bankChips <= 0) return toast('Bank leer'); state.bankChips -= 1; pl.chips += 1; }
+          else { if (pl.chips <= 0) return; pl.chips -= 1; state.bankChips += 1; }
+          renderOverlay();
+        });
+
+        root.querySelectorAll('button[data-pint]').forEach(b => b.onclick = function () { state.settings.drinkIntensity = b.dataset.pint; persist(); renderOverlay(); });
+        root.querySelectorAll('button[data-pf]').forEach(b => b.onclick = function () { state.penaltyFilter = b.dataset.pf; renderOverlay(); });
+        if (g('btn-test-pen')) g('btn-test-pen').onclick = function () {
+          const pool = inGame ? state.players : state.setupPlayers;
+          const tier = state.penaltyFilter !== 'all' ? Number(state.penaltyFilter) : 2;
+          state.activePenalty = { player: pool[0], tier: tier, pointLoss: tier === 4 ? 1 : 0, entry: drawPenalty(tier), showClean: true, advanceAfter: false, isTest: true };
+          renderPenaltyModal();
+        };
+        if (g('form-add-pen')) g('form-add-pen').onsubmit = function (e) {
+          e.preventDefault();
+          const tier = Number(g('cp-tier').value);
+          state.customPenalties.unshift({ id: 'cp_' + Date.now(), tier: tier, baseSips: tier === 1 ? 1 : tier, title: g('cp-title').value.trim(), drink: g('cp-drink').value.trim() || '{s} — ' + g('cp-clean').value.trim(), clean: g('cp-clean').value.trim() });
+          persist(); toast('Strafe gespeichert'); renderOverlay();
+        };
+
+        if (g('tm-search')) g('tm-search').oninput = function () {
+          state.taskSearch = this.value;
+          g('task-library-list').innerHTML = taskListHtml();
+        };
+        root.querySelectorAll('button[data-tf]').forEach(b => b.onclick = function () { state.taskFilter = b.dataset.tf; renderOverlay(); });
+        if (g('task-library-list')) g('task-library-list').onclick = function (e) {
+          const button = e.target.closest('button[data-ttog]');
+          if (!button) return;
+          const t = state.tasks.find(x => x.id === Number(button.dataset.ttog));
+          if (!t) return;
+          t.enabled = t.enabled === false;
+          button.textContent = t.enabled ? 'An' : 'Aus';
+          button.classList.toggle('gold', t.enabled);
+          button.closest('.item-card').classList.toggle('disabled', !t.enabled);
+          persist();
+        };
+        if (g('form-add-task')) g('form-add-task').onsubmit = function (e) {
+          e.preventDefault();
+          const maxId = state.tasks.reduce((m, t) => Math.max(m, t.id), Math.max(...DEFAULT_TASKS.map(t => t.id)));
+          state.tasks.unshift({ id: maxId + 1, status: 'confirmed', cat: g('nt-cat').value, tier: Number(g('nt-tier').value), mode: g('nt-mode').value, tags: [], requiresLongBall: false, timer: null, enabled: true, title: g('nt-title').value.trim(), prompt: g('nt-prompt').value.trim(), rule: 'Eigene Regel', goal: 'Nach Absprache bewerten.' });
+          persist(); toast('Aufgabe hinzugefügt'); renderOverlay();
+        };
+        if (g('tm-export')) g('tm-export').onclick = function () {
+          const ta = g('tm-json');
+          ta.value = JSON.stringify(state.tasks, null, 2);
+          ta.select();
+          try { if (document.execCommand('copy')) toast('JSON kopiert'); } catch (e) {}
+        };
+        if (g('tm-import')) g('tm-import').onclick = function () {
+          try {
+            const arr = JSON.parse(g('tm-json').value.trim());
+            if (!Array.isArray(arr)) throw new Error('JSON muss ein Array sein');
+            let added = 0;
+            arr.map(normalizeTask).forEach(function (t) {
+              if (t && !state.tasks.some(x => x.id === t.id)) {
+                state.tasks.push(t);
+                added += 1;
+              }
+            });
+            persist(); toast(added + ' Aufgaben importiert · ' + (arr.length - added) + ' ausgelassen'); renderOverlay();
+          } catch (err) { toast('Import-Fehler: ' + err.message); }
+        };
+        if (g('tm-reset')) g('tm-reset').onclick = function () {
+          if (!window.confirm('Standardaufgaben wiederherstellen? Eigene Aufgaben und Schalter werden zurückgesetzt.')) return;
+          state.tasks = DEFAULT_TASKS.map(t => Object.assign({}, t, { tags: (t.tags || []).slice() }));
+          persist(); toast('Standardaufgaben wiederhergestellt'); renderOverlay();
+        };
+      }
+
+      /* ======================================================================
+         13. FINALE & PODIUM
+         ====================================================================== */
+      function addEndBonuses() {
+        state.players.forEach(p => { p.score += p.chips + p.passesLeft; });
+      }
+
+      function startFinale() {
+        state.finaleStep = 1;
+        state.finaleTask = null;
+        state.finaleBets = {};
+        state.finaleResults = {};
+        state.players.forEach(function (p) {
+          state.finaleBets[p.id] = 1;
+          state.finaleResults[p.id] = null;
+        });
+        setView('finale');
+        renderFinale();
+      }
+
+      function renderFinale() {
+        unmountWheel('finale-wheel');
+        const c = document.getElementById('view-finale');
+        if (state.view === 'podium') {
+          document.getElementById('hdr-status').textContent = 'Endstand';
+          const sorted = state.players.slice().sort((a, b) => b.score - a.score);
+          const winners = sorted.filter(p => p.score === sorted[0].score);
+          const duelKing = state.players.slice().sort((a, b) => b.duelWins - a.duelWins)[0];
+          const chipKing = state.players.slice().sort((a, b) => b.chips - a.chips)[0];
+          const maxBet = Math.max(...Object.values(state.finaleBets));
+          const gamblers = state.players.filter(p => state.finaleBets[p.id] === maxBet);
+
+          c.innerHTML = '<div class="view-intro"><p>' + (winners.length > 1 ? 'Geteilter erster Platz' : 'Erster Platz') + '</p><h1>' + esc(winners.map(p => p.name).join(' & ')) + '</h1></div>' +
+            '<div class="card col" style="gap:8px;">' + sorted.map(p => '<div class="between" style="padding:4px 0;"><div class="row"><span class="tabular" style="color:var(--muted);min-width:18px;">' + (sorted.findIndex(other => other.score === p.score) + 1) + '.</span><span class="dot" style="background:' + p.color + ';"></span><strong>' + esc(p.name) + '</strong></div><strong class="tabular" style="color:' + (p.score === sorted[0].score ? 'var(--gold)' : 'var(--text)') + ';">' + p.score + ' Pkt.</strong></div>').join('') + '</div>' +
+            '<details class="task-details"><summary>Partiestatistik</summary>' +
+            (duelKing.duelWins ? '<p>Meiste Duellsiege · ' + esc(sorted.filter(p => p.duelWins === duelKing.duelWins).map(p => p.name).join(', ')) + '</p>' : '') +
+            '<p>Meiste Chips · ' + esc(sorted.filter(p => p.chips === chipKing.chips).map(p => p.name).join(', ')) + '</p>' +
+            (gamblers.length ? '<p>Höchster Finaleinsatz · ' + esc(gamblers.map(p => p.name).join(', ')) + '</p>' : '') + '</details>' +
+            '<button id="btn-new-game" class="btn-primary" style="margin-top:auto;" type="button">Neue Runde</button>';
+          document.getElementById('btn-new-game').onclick = function () { setView('setup'); syncSetupUI(); };
+          return;
+        }
+
+        document.getElementById('hdr-status').textContent = 'Finale ' + state.finaleStep + '/3';
+        if (state.finaleStep === 1) {
+          const last = state.players.slice().sort((a, b) => a.score - b.score)[0];
+          c.innerHTML = '<div class="view-intro"><h1>Finalkategorie</h1><p>' + esc(last.name) + ' ist dran.</p></div>' +
+            wheelControls('finale-wheel', null, '<button id="fw-spin" data-spin class="btn-primary" type="button">Drehen</button>') +
+            '<details class="task-details"><summary>Finalaufgabe direkt wählen</summary><div class="col">' + FINALE_TASKS.map(ft => '<button class="btn-ghost" data-ft="' + ft.id + '" style="text-align:left;" type="button">' + CATEGORIES[ft.cat].short + ' · ' + esc(ft.title) + '</button>').join('') + '</div></details>';
+          function pickFinale(task) {
+            state.finaleTask = task;
+            state.finaleStep = 2;
+            Sound.chime();
+            renderFinale();
+          }
+          bindWheelControls(c, 'finale-wheel', f => pickFinale(FINALE_TASKS.find(task => task.cat === f.cat)));
+          c.querySelectorAll('button[data-ft]').forEach(b => b.onclick = () => pickFinale(FINALE_TASKS.find(task => task.id === b.dataset.ft)));
+        } else if (state.finaleStep === 2) {
+          c.innerHTML = '<div class="card col"><div class="section-label" style="margin-bottom:0;">Einsatz wählen (1 / 3 / 5 Pkt.)</div>' +
+            state.players.map(p => '<div class="between" style="padding:4px 0;"><span>' + esc(p.name) + ' <span class="tabular" style="color:var(--muted);font-size:12px;">(' + p.score + ')</span></span><div class="row" style="gap:5px;">' + [1,3,5].map(v => '<button class="btn-ghost ' + (state.finaleBets[p.id] === v ? 'active' : '') + '" data-fb="' + p.id + ':' + v + '" style="min-width:44px;" type="button">' + v + '</button>').join('') + '</div></div>').join('') +
+            '</div><button id="fb-next" class="btn-primary" style="margin-top:auto;" type="button">Finale starten</button>';
+          c.querySelectorAll('button[data-fb]').forEach(b => b.onclick = function () { const x = b.dataset.fb.split(':'); state.finaleBets[x[0]] = Number(x[1]); renderFinale(); });
+          document.getElementById('fb-next').onclick = function () { state.finaleStep = 3; renderFinale(); };
+        } else {
+          const ft = state.finaleTask || FINALE_TASKS[0];
+          c.innerHTML = '<div class="card col"><span class="cat-pill" style="width:fit-content;">' + CATEGORIES[ft.cat].name + '</span><h2 class="task-title">' + esc(ft.title) + '</h2><p class="task-prompt">' + esc(ft.prompt) + '</p><details class="task-details"><summary>Auflösung anzeigen</summary><p>' + esc(ft.answer) + '</p></details></div>' +
+            '<div class="card col">' + state.players.map(p => {
+              const b = state.finaleBets[p.id] || 1;
+              const r = state.finaleResults[p.id];
+              return '<div class="between" style="padding:3px 0;"><span>' + esc(p.name) + '</span><div class="row" style="gap:6px;"><button class="btn-ghost ' + (r === 'win' ? 'active' : '') + '" data-fr="' + p.id + ':win" type="button">+' + b + '</button><button class="btn-ghost" style="' + (r === 'lose' ? 'border-color:var(--danger);color:#f4b7bd;background:var(--danger-soft);' : '') + '" data-fr="' + p.id + ':lose" type="button">−' + b + '</button></div></div>';
+            }).join('') + '</div><button id="fb-finish" class="btn-primary" style="margin-top:auto;" type="button">Endstand zeigen</button>';
+          c.querySelectorAll('button[data-fr]').forEach(b => b.onclick = function () { const x = b.dataset.fr.split(':'); state.finaleResults[x[0]] = x[1]; renderFinale(); });
+          document.getElementById('fb-finish').onclick = function () {
+            if (state.players.some(p => !state.finaleResults[p.id])) { toast('Für alle ein Ergebnis wählen.'); return; }
+            state.players.forEach(function (p) {
+              const b = state.finaleBets[p.id] || 1;
+              p.score = Math.max(0, p.score + (state.finaleResults[p.id] === 'win' ? b : -b));
+            });
+            addEndBonuses();
+            setView('podium');
+            Sound.chime();
+            renderFinale();
+          };
+        }
+      }
+
+      /* ======================================================================
+         14. SAFE INITIALIZATION
+         ====================================================================== */
+      function init() {
+        try {
+          document.getElementById('btn-gear').onclick = function () { openOverlay(state.drawerTab || 'options'); };
+          document.getElementById('mode-fun').onclick = function () { state.settings.mode = 'fun'; persist(); syncSetupUI(); };
+          document.getElementById('mode-party').onclick = function () { state.settings.mode = 'party'; persist(); syncSetupUI(); };
+          ['moderat', 'party', 'eskalation'].forEach(function (k) {
+            document.getElementById('int-' + k).onclick = function () { state.settings.drinkIntensity = k; persist(); syncSetupUI(); };
+          });
+          document.getElementById('rnd-2').onclick = function () { state.settings.totalRounds = 2; persist(); syncSetupUI(); };
+          document.getElementById('rnd-3').onclick = function () { state.settings.totalRounds = 3; persist(); syncSetupUI(); };
+          ['digital', 'table'].forEach(mode => {
+            document.getElementById('wheel-' + mode).onclick = () => { state.settings.wheelMode = mode; persist(); syncSetupUI(); };
+          });
+          document.getElementById('wheel-long-ball').onchange = e => { state.settings.allowLongBall = e.target.checked; persist(); };
+          document.getElementById('btn-add-player').onclick = function () {
+            if (state.setupPlayers.length >= 5) return;
+            const color = PLAYER_COLORS.find(c => state.setupPlayers.every(p => p.color !== c)) || PLAYER_COLORS[0];
+            state.setupPlayers.push({ id: 'p_' + Date.now(), name: 'Spieler ' + (state.setupPlayers.length + 1), color, drinks: false });
+            persist();
+            syncSetupUI();
+          };
+          document.getElementById('btn-open-penalties').onclick = function () { openOverlay('penalties'); };
+          document.getElementById('btn-open-tasks').onclick = function () { openOverlay('tasks'); };
+          document.getElementById('btn-start-game').onclick = startGame;
+
+          syncSetupUI();
+        } catch (err) {
+          showRuntimeError(err && err.message ? err.message : String(err));
+        }
+      }
+
+      if (document.readyState !== 'loading') init();
+      else document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
