@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>RISKY ROULETTE</title>
+  <meta name="claude:search" content="Partyspiel-Begleiter für ein Roulette mit 12 Feldern und Chips. Spieler setzen Chips auf Zahlen, drehen das Rad und bekommen je nach Feld Aufgaben aus fünf Kategorien wie Duell, Story oder Chaos. Wer scheitert, zieht eine Strafe, im Party-Modus wahlweise mit Drink. Dunkles Casino-Design mit Gold-Akzenten.">
 
   <style>
     :root {
@@ -719,6 +720,33 @@
       .view { padding-inline: 14px; }
       .card { padding-inline: 13px; }
     }
+
+    .bet-card { gap: 9px; padding: 14px; }
+    .bet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
+    .bet-chip {
+      min-height: 50px; border-radius: 10px; border: 1px dashed var(--border-strong); background: var(--surface);
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px;
+      padding: 6px 10px; font-size: 12.5px; font-weight: 600; text-align: left;
+    }
+    .bet-chip.placed { border-style: solid; border-color: var(--gold-border); background: var(--gold-soft); }
+    .bet-val { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+    .bet-chip.placed .bet-val { color: var(--gold); font-weight: 700; }
+    .ledger, .curse-box {
+      background: var(--elevated); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.4;
+    }
+    .ledger-line { color: var(--muted); }
+    .ledger-line.ok { color: #a9dfc4; font-weight: 600; }
+    .curse-box { border-color: var(--danger-border); }
+    .curse-line { display: flex; gap: 7px; align-items: baseline; color: var(--text); }
+    .curse-line .dot { width: 7px; height: 7px; transform: translateY(-1px); }
+    .content-box { text-align: center; border-color: var(--gold-border); }
+    .content-val { font-size: 19px; font-weight: 700; color: var(--gold); padding: 3px 0; font-family: var(--font-display); }
+    .stake-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+    .field-btn.wide { min-height: 46px; }
+    .rules h3 { font-family: var(--font-display); font-weight: 400; font-size: 19px; margin: 6px 0 4px; color: var(--gold); }
+    .rules p, .rules li { font-size: 13.5px; line-height: 1.55; color: var(--text); }
+    .rules ol { padding-left: 18px; display: grid; gap: 6px; }
   </style>
 </head>
 <body>
@@ -793,6 +821,7 @@
           <button id="btn-open-penalties" class="btn-link" type="button">Strafen ansehen</button>
           <button id="btn-open-tasks" class="btn-link" type="button">Aufgaben</button>
         </div>
+        <button id="btn-open-rules" class="btn-secondary" type="button">So wird gespielt</button>
       </div>
     </main>
 
@@ -913,291 +942,169 @@
       /* ======================================================================
          3. STANDARD TASKS
          ====================================================================== */
+      const CONTENT_POOLS = {"begriff":["Mikrowelle","Zahnarzt","Staubsauger","Rasenmäher","Achterbahn","Kaffeemaschine","Fahrradklingel","Gewitter","Pinguin","Feuerwerk","Waschmaschine","Bowling","Hochzeit","Zugdurchsage","Fitnessstudio","Polizeisirene","Tennis","Wecker","Rolltreppe","Seifenblase","Sauna","Drucker","Kuh","Surfen","Skifahren","Zelt aufbauen","Friseur","Croupier","Spielautomat","Lottoziehung"],"kategorie":["Städte","Berufe","Dinge im Bad","Automarken","Tiere","Obst und Gemüse","Sportarten","Getränke","Dinge im Kühlschrank","Länder","Musikinstrumente","Kleidungsstücke","Fußballvereine","Süßigkeiten","Dinge im Büro","Vornamen","Werkzeuge","Pizzabeläge","Dinge am Strand","Dinge im Casino"],"wort":["Fahrrad","Brezel","Laterne","Schranke","Kamille","Tomate","Ballon","Spiegel","Teppich","Blitzer","Schaukel","Pfanne","Bagger","Zwiebel","Muschel","Strudel","Hamster","Roulette","Gewinner","Glocke"],"situation":["schlimmstes erstes Date","Montagmorgen im Büro","Urlaub geht schief","WG-Party um 3 Uhr","Flug verpasst","Hochzeit eskaliert","Prüfungsphase","erster Tag im Fitnessstudio","Grillabend im Regen","Weihnachten mit der Familie","alles auf Rot gesetzt"],"codewort":["Banane","Kaktus","Pinguin","Trampolin","Gurke","Konfetti","Wackelpudding","Leuchtturm","Jackpot"],"thema":["schlechte Ausreden fürs Zuspätkommen","Dinge, die man im Bewerbungsgespräch nicht sagt","schlechte Namen für ein Haustier","Dinge im Supermarkt","Gründe, eine Party früh zu verlassen","schlechte Geschenkideen","Dinge in einer Handtasche","Sätze, die man im Casino nicht hören will"],"tabu":["ja","nein","und","also","ich","das","aber"],"frage":["Würde ich eher Fallschirmspringen oder Tiefseetauchen?","Was esse ich am liebsten?","Wie viele Stunden schlafe ich im Schnitt?","Bin ich eher Morgenmensch oder Nachteule?","Welches Tier passt am besten zu mir?","Was würde ich mit 1000 € spontan machen?","Würde ich im Casino alles auf eine Zahl setzen?"],"zahl":["eine Zahl von 1 bis 12"]};
+      const CONTENT_LABEL = {"begriff":"Begriff","kategorie":"Kategorie","wort":"Wort","situation":"Situation","codewort":"Codewort","thema":"Thema","tabu":"Verbotenes Wort","frage":"Frage an die Runde"};
+
       const DEFAULT_TASKS = [
-        { id: 1, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['galerie'], requiresLongBall: false, timer: null, enabled: true, title: 'Zeitreise',
-          prompt: 'Zeige das älteste Foto auf deinem Handy und erzähle die Geschichte dahinter.',
-          rule: 'Galerie ganz nach oben scrollen und kurz erzählen.',
-          goal: 'Foto gezeigt und Geschichte erzählt.' },
-        { id: 2, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['galerie'], requiresLongBall: false, timer: null, enabled: true, title: 'Zwei Jahre zurück',
-          prompt: 'Gehe in deiner Galerie genau zwei Jahre zurück und zeige das erste Foto, das du an diesem Datum gemacht hast.',
-          rule: 'Kein Foto an genau diesem Datum? Dann das nächstgelegene Bild.',
-          goal: 'Foto gezeigt und kurz eingeordnet.' },
-        { id: 3, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['chat'], requiresLongBall: false, timer: null, enabled: true, title: 'WhatsApp-Archäologie',
-          prompt: 'Suche in WhatsApp nach dem Wort „Liebe“. Finde eine überraschende Nachricht und erzähle den Kontext.',
-          rule: 'Suchfunktion nutzen, Nachricht vorlesen oder zeigen.',
-          goal: 'Nachricht geteilt und Kontext erklärt.' },
-        { id: 4, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['galerie'], requiresLongBall: false, timer: null, enabled: true, title: 'Alter Screenshot',
-          prompt: 'Zeige deinen ältesten Screenshot und erkläre, warum du ihn damals gespeichert hast.',
-          rule: 'Screenshot-Ordner öffnen und kurz kommentieren.',
-          goal: 'Screenshot gezeigt und Grund erklärt.' },
-        { id: 5, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Emoji-Persönlichkeit',
-          prompt: 'Zeige deine fünf meistgenutzten Emojis. Die Gruppe interpretiert, was sie über dich aussagen.',
-          rule: 'Zuletzt verwendete Emojis zeigen und auf die Deutungen reagieren.',
-          goal: '5 Emojis gezeigt und kommentiert.' },
-        { id: 6, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['audio'], requiresLongBall: false, timer: null, enabled: true, title: 'Sprachnachricht',
-          prompt: 'Spiele eine deiner ältesten gespeicherten Sprachnachrichten ab.',
-          rule: 'Einen kurzen Ausschnitt auf Lautsprecher abspielen.',
-          goal: 'Sprachnachricht abgespielt.' },
-        { id: 7, status: 'confirmed', cat: 'raetsel', tier: 2, mode: 'both', tags: ['raten'], requiresLongBall: false, timer: null, enabled: true, title: 'Google-Geständnis',
-          prompt: 'Zeige eine deiner letzten fünf Google-Suchanfragen. Die Gruppe muss erraten, warum du danach gesucht hast.',
-          rule: 'Nur die Suchanfrage zeigen. Nach dem Raten auflösen.',
-          goal: 'Suchanfrage gezeigt und Grund aufgelöst.' },
-        { id: 8, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['chat'], requiresLongBall: false, timer: null, enabled: true, title: 'Verschollener Kontakt',
-          prompt: 'Suche einen alten Kontakt, mit dem du früher viel geschrieben hast. Erzähle, was aus dieser Bekanntschaft geworden ist.',
-          rule: 'Kurz erzählen, wie ihr euch kanntet und was heute los ist.',
-          goal: 'Ehrlich erzählt, was daraus wurde.' },
-        { id: 9, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['galerie'], requiresLongBall: false, timer: null, enabled: true, title: 'Zufallsfund',
-          prompt: 'Scrolle zehn Sekunden blind durch deine Galerie. Zeige das Foto, bei dem du landest, und erzähle die Geschichte dazu.',
-          rule: 'Augen zu, scrollen, stoppen, zeigen.',
-          goal: 'Foto gezeigt und Geschichte erzählt.' },
-        { id: 10, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['galerie'], requiresLongBall: false, timer: null, enabled: true, title: 'Beweisstück',
-          prompt: 'Zeige ein Foto, einen Screenshot oder eine Notiz, die eine Geschichte aus deinem Leben beweist, die dir sonst niemand glauben würde.',
-          rule: 'Einen digitalen Beweis auf dem Handy zeigen.',
-          goal: 'Beweisstück gezeigt und Geschichte geteilt.' },
-        { id: 11, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Falsche Ersteinschätzung',
-          prompt: 'Welche Person am Tisch hast du beim ersten Kennenlernen völlig falsch eingeschätzt? Erkläre warum.',
-          rule: 'Ehrlich den Unterschied zwischen damals und heute schildern.',
-          goal: 'Person genannt und begründet.' },
-        { id: 12, status: 'confirmed', cat: 'show', tier: 1, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: 30, enabled: true, title: 'Dein Leben als Film',
-          prompt: 'Die Gruppe hat 30 Sekunden, um deinem bisherigen Leben einen Filmtitel zu geben. Du entscheidest, welcher gewinnt.',
-          rule: '30 s Ideen sammeln. Tippe danach unten den Sieger an.',
-          goal: 'Gewinner +2 Pkt. (+1 Chip wenn Bank > 0), du +1 Pkt. Keine Strafe!' },
-        { id: 13, status: 'confirmed', cat: 'duell', tier: 1, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: 45, enabled: true, title: 'Geheime Gemeinsamkeit',
-          prompt: 'Finde innerhalb von 45 Sekunden eine Gemeinsamkeit mit deinem zugelosten Duell-Partner, die nicht offensichtlich ist.',
-          rule: 'Gemeinsam mit laufendem 45-s-Timer suchen.',
-          goal: 'Nicht offensichtliche Gemeinsamkeit in 45 s gefunden.' },
-        { id: 14, status: 'confirmed', cat: 'story', tier: 3, mode: 'party', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Fingerbekenntnis',
-          prompt: 'Alle zeigen gleichzeitig mit den Fingern, wie viele Beziehungen sie bisher hatten.',
-          rule: 'Auf Drei zeigen alle gleichzeitig.',
-          goal: 'Runde gemeinsam abgeschlossen.' },
-        { id: 15, status: 'confirmed', cat: 'show', tier: 1, mode: 'both', tags: ['impro'], requiresLongBall: false, timer: 20, enabled: true, title: 'Pinguin-Ausrede',
-          prompt: 'Erfinde innerhalb von 20 Sekunden eine überzeugende Erklärung dafür, warum du mit einem Pinguin im Supermarkt gesehen wurdest.',
-          rule: 'Sofort nach Timer-Start loslegen.',
-          goal: 'Jury entscheidet: Gut = geschafft, Schwach = Strafe.' },
-        { id: 16, status: 'confirmed', cat: 'raetsel', tier: 2, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Mehrheitsmeinung',
-          prompt: 'Halte dir die Ohren zu. Die Gruppe einigt sich auf eine Antwort zu einer Frage über dich. Danach errätst du, was die Mehrheit gewählt hat.',
-          rule: 'GM stellt eine Frage über dich an die Gruppe; danach rätst du.',
-          goal: 'Mehrheitsantwort korrekt erraten.' },
-        { id: 17, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Zukunftswette',
-          prompt: 'Jeder sagt voraus, welcher Spieler in fünf Jahren etwas völlig Unerwartetes erreicht haben wird. Begründe deine Wahl.',
-          rule: 'Reihum eine kurze Prognose mit Begründung abgeben.',
-          goal: 'Begründete Vorhersage geteilt.' },
-        { id: 18, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['solo'], requiresLongBall: false, timer: null, enabled: true, title: 'Unnötiger Luxus',
-          prompt: 'Was ist das unnötigste Geld, das du jemals ausgegeben hast? Erzähle, ob du es bereust.',
-          rule: 'Sache und Gefühl dazu ehrlich teilen.',
-          goal: 'Ehrlich beantwortet.' },
-        { id: 19, status: 'confirmed', cat: 'story', tier: 3, mode: 'party', tags: ['solo'], requiresLongBall: false, timer: null, enabled: true, title: 'Fast erwischt',
-          prompt: 'Erzähle von einem Moment, in dem du beinahe bei etwas erwischt worden wärst.',
-          rule: 'Kurze, echte Story erzählen.',
-          goal: 'Story erzählt.' },
-        { id: 20, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['solo'], requiresLongBall: false, timer: null, enabled: true, title: 'Kindheits-Ich',
-          prompt: 'Welche Sache aus deiner Kindheit würdest du heute gerne wieder machen, obwohl sie dir damals völlig normal vorkam?',
-          rule: 'Kurz erklären, warum du sie vermisst.',
-          goal: 'Ehrlich beantwortet.' },
-        { id: 21, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Geheime Meinung',
-          prompt: 'Nenne eine harmlose, aber kontroverse Meinung, die du vertrittst. Die anderen müssen sich positionieren.',
-          rule: 'Alle anderen stimmen kurz zu oder widersprechen.',
-          goal: 'Meinung vertreten und Reaktionen abgeholt.' },
-        { id: 22, status: 'confirmed', cat: 'raetsel', tier: 1, mode: 'both', tags: ['raten'], requiresLongBall: false, timer: null, enabled: true, title: 'Der schlimmste Kauf',
-          prompt: 'Was war dein schlechtester Kauf aller Zeiten? Die Gruppe rät, wie viel Geld du dafür ausgegeben hast.',
-          rule: 'Schritt 1: Kauf + echten Preis nennen (+2 Pkt.). Schritt 2: Nächster Tipp bekommt +2 Pkt. Bonus.',
-          goal: 'Ehrlich geteilt & besten Schätzer unten markiert.' },
-        { id: 23, status: 'confirmed', cat: 'story', tier: 2, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Wer würde eher …?',
-          prompt: 'Situation: „Wer würde am ehesten spontan kündigen und nach Thailand auswandern?“ Alle zeigen gleichzeitig auf eine Person.',
-          rule: 'Auf Drei zeigen alle; die gewählte Person reagiert.',
-          goal: 'Abstimmung und Reaktion abgeschlossen.' },
-        { id: 24, status: 'confirmed', cat: 'raetsel', tier: 1, mode: 'both', tags: ['raten'], requiresLongBall: false, timer: null, enabled: true, title: 'Wer kennt wen?',
-          prompt: 'Nenne drei Eigenschaften über dich (lege deine Top-Eigenschaft heimlich fest). Die anderen müssen erraten, welche am besten passt.',
-          rule: 'Nach dem Tippen der Gruppe auflösen.',
-          goal: 'Top-Eigenschaft korrekt aufgelöst.' },
-        { id: 25, status: 'confirmed', cat: 'story', tier: 1, mode: 'both', tags: ['gruppe'], requiresLongBall: false, timer: null, enabled: true, title: 'Das geheime Talent',
-          prompt: 'Jeder nennt eine Person am Tisch und vermutet ein verborgenes Talent dieser Person. Die ausgewählte Person löst auf.',
-          rule: 'Reihum tippen und direkt auflösen.',
-          goal: 'Runde komplett aufgelöst.' },
-        { id: 26, status: 'confirmed', cat: 'raetsel', tier: 2, mode: 'both', tags: ['bluff'], requiresLongBall: false, timer: null, enabled: true, title: 'Wahr oder erfunden?',
-          prompt: 'Erzähle eine kurze Geschichte, die wahr oder vollständig erfunden sein kann. Die anderen stimmen ab, danach wird aufgelöst.',
-          rule: 'Kurze Diskussion + Abstimmung, dann Auflösung.',
-          goal: 'Nach Abstimmung aufgelöst.' },
-        { id: 27, status: 'confirmed', cat: 'show', tier: 2, mode: 'both', tags: ['impro'], requiresLongBall: false, timer: 30, enabled: true, title: 'Der überzeugende Experte',
-          prompt: 'Erkläre 30 Sekunden lang das unten ausgeloste Thema, als wärst du Vollprofi. Die Gruppe darf drei Fragen stellen.',
-          rule: '30 s Vortrag + max. 3 Fragen. Danach urteilt die Jury.',
-          goal: 'Jury entscheidet: Überzeugend = geschafft, Durchschaut = Strafe.' },
-        { id: 28, status: 'confirmed', cat: 'raetsel', tier: 1, mode: 'both', tags: ['bluff'], requiresLongBall: false, timer: null, enabled: true, title: 'Zwei Wahrheiten, eine Lüge',
-          prompt: 'Erzähle drei Dinge über dich. Zwei sind wahr, eine ist erfunden. Die Gruppe muss den Bluff entlarven.',
-          rule: 'Kurze Rückfragen erlauben, dann abstimmen lassen.',
-          goal: 'Nach Abstimmung korrekt aufgelöst.' },
-        { id: 29, status: 'confirmed', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Synchron-Chaos',
-          prompt: 'Du und dein zugeloster Duell-Partner müssen gleichzeitig dieselbe Antwort auf eine Frage der Gruppe geben.',
-          rule: 'Auf Drei gleichzeitig rufen – ohne Absprache.',
-          goal: 'Identische Antwort = Sieg.' },
-        { id: 30, status: 'confirmed', cat: 'show', tier: 3, mode: 'both', tags: ['impro'], requiresLongBall: false, timer: 60, enabled: true, title: 'Das verbotene Wort',
-          prompt: 'Die Gruppe bestimmt ein alltägliches Wort. Du musst 60 Sekunden lang sprechen, ohne es zu verwenden.',
-          rule: 'Flüssig sprechen – die anderen versuchen dich reinzulegen.',
-          goal: 'Jury entscheidet: 60 s durchgehalten = geschafft.' },
-
-        // --- BATCH 1 CHAOS (11 tasks; STRICTLY NO #34, #41, #42) ---
-        { id: 31, status: 'open', cat: 'chaos', tier: 4, mode: 'both', tags: ['ball'], requiresLongBall: true, timer: 'ball', enabled: true, title: 'Kugel-Stopp-Schock',
-          prompt: 'Du drehst die Kugel. Solange sie rollt, rufst du plötzlich „STOPP“. Alle knallen beide Hände flach auf den Tisch.',
-          rule: 'Wer zuletzt liegt oder bei einem Fake zuckt, kassiert die Chaos-Strafe.',
-          goal: 'Sauber ausgelöst, ohne selbst zuletzt zu liegen.' },
-        { id: 32, status: 'open', cat: 'chaos', tier: 4, mode: 'both', tags: ['chips'], requiresLongBall: false, timer: null, enabled: true, title: 'Doppelt oder Nichts',
-          prompt: 'Sage vor dem nächsten Anwerfen laut Gerade oder Ungerade (optional extra Chip setzen).',
-          rule: 'Treffer = +5 Pkt. (+2 Chips), daneben = −1 Pkt. & Chaos-Strafe.',
-          goal: 'Parität richtig vorhergesagt. Extra-Einsatz: Bei Treffer kommt er zurück, dazu gibt es einen möglichen Bonus-Chip.' },
-        { id: 33, status: 'confirmed', cat: 'chaos', tier: 4, mode: 'party', tags: ['chaos'], requiresLongBall: false, timer: null, enabled: true, title: 'Telefon-Roulette',
-          prompt: 'Wähle einen Freund/Bekannten aus deinen letzten 5 Kontakten (kein Job). Die Gruppe bestimmt eine konkrete Aufgabe für den kurzen Anruf auf Lautsprecher.',
-          rule: 'Nach Antwort oder 3 Klingelzeichen auflösen.',
-          goal: 'Anruf durchgezogen = +5 Pkt. (+2 Chips), sonst −1 & Chaos-Strafe.' },
-        { id: 35, status: 'confirmed', cat: 'chaos', tier: 4, mode: 'party', tags: ['chaos'], requiresLongBall: false, timer: 45, enabled: true, title: 'Heißer Stuhl',
-          prompt: '45 Sekunden Kreuzverhör: Jede andere Person darf dir genau eine unangenehme Frage stellen. Antworte sofort ehrlich in einem Satz.',
-          rule: 'Kein „Kein Kommentar“.',
-          goal: 'Alle Fragen ehrlich beantwortet = +5 Pkt. (+2 Chips).' },
-        { id: 36, status: 'open', cat: 'chaos', tier: 4, mode: 'both', tags: ['chaos'], requiresLongBall: false, timer: null, enabled: true, title: 'Starr-Auktion',
-          prompt: 'Die Gruppe bietet reihum, wie viele Sekunden (10–60 s) du deinem Gegenüber ohne Lachen und Wegschauen in die Augen schaust.',
-          rule: 'Nach dem höchsten Gebot startet die Blick-Challenge.',
-          goal: 'Gebotene Sekunden durchgehalten.' },
-        { id: 37, status: 'open', cat: 'chaos', tier: 4, mode: 'both', tags: ['chaos'], requiresLongBall: false, timer: null, enabled: true, title: 'Pantomime-Stille-Post',
-          prompt: 'Alle schließen die Augen. GM zeigt dir einen Begriff, den du 5 s stumm weitergibst. Der letzte errät ihn.',
-          rule: 'Keine Geräusche, keine Lippenbewegungen.',
-          goal: 'Letzte Person errät den Begriff sinngemäß.' },
-        { id: 38, status: 'open', cat: 'chaos', tier: 4, mode: 'both', tags: ['chaos'], requiresLongBall: false, timer: 30, enabled: true, title: 'Kompliment-Bombe',
-          prompt: 'Mach jeder Person am Tisch in 30 Sekunden ein konkretes Kompliment — ohne „nett“, „cool“, „gut“, „schön“ oder „toll“.',
-          rule: 'Max. 3 s Stocken zwischen Personen.',
-          goal: 'Alle in 30 s ohne verbotene Wörter erreicht.' },
-        { id: 39, status: 'open', cat: 'chaos', tier: 4, mode: 'both', tags: ['chaos'], requiresLongBall: false, timer: null, enabled: true, title: 'Partner in Crime',
-          prompt: 'Wähle deinen Komplizen für die nächste Runde: Punktet einer von euch, bekommt der andere +1 Zusatzpunkt. Scheitert einer, ziehen beide eine Strafe.',
-          rule: 'Gilt bis zu deinem nächsten eigenen Zug.',
-          goal: 'Komplizen bestimmt.' },
-        { id: 40, status: 'confirmed', cat: 'chaos', tier: 4, mode: 'both', tags: ['chaos'], requiresLongBall: false, timer: 25, enabled: true, title: 'Tisch-Trommler',
-          prompt: 'Summ oder klopf einen bekannten Hit (nur „La-la“ oder Tisch-Rhythmus, keine Lyrics). Errät jemand den Song in 25 s?',
-          rule: 'Keine Songzeilen sprechen.',
-          goal: 'Song in 25 s erraten = +5 Pkt. (+2 Chips).' },
-        { id: 43, status: 'open', cat: 'chaos', tier: 4, mode: 'both', tags: ['galerie'], requiresLongBall: false, timer: null, enabled: true, title: 'Die 10-Foto-Wette',
-          prompt: 'Wähle eine Person und tippe laut (0–10), wie viele ihrer letzten 10 Fotos KEINE Person zeigen. Sie zählt still durch.',
-          rule: 'Auf ±1 genau richtig = +5 Pkt. (+2 Chips).',
-          goal: 'Schätzung trifft auf ±1 genau.' },
-        { id: 44, status: 'confirmed', cat: 'chaos', tier: 4, mode: 'both', tags: ['chaos'], requiresLongBall: false, timer: null, enabled: true, title: 'Chaos-Kette',
-          prompt: 'Der GM nennt ein Thema (z. B. „schlechte Ausreden fürs Zuspätkommen“). Reihum in unter 3 Sekunden etwas Neues rufen.',
-          rule: 'Wer zuerst stockt oder wiederholt, bekommt direkt die Chaos-Strafe (unten wählbar oder Gruppe).',
-          goal: '2 Runden bestanden = +5 Pkt. Sonst Verlierer bestrafen.' },
-
-        // --- BATCH 1 DUELL (16 tasks; #45–#60) ---
-        { id: 45, status: 'open', cat: 'duell', tier: 1, mode: 'both', tags: ['ball'], requiresLongBall: true, timer: 'ball', enabled: true, title: 'Kugel-Alphabet',
-          prompt: 'Kategorie wählen (Städte, Berufe, Dinge im Bad) und Kugel anwerfen. Im Wechsel Begriffe nennen — wer beim Stillstand dran ist, verliert.',
-          rule: 'Timer ist die echte Roulette-Kugel.',
-          goal: 'Nicht dran sein, wenn die Kugel liegt.' },
-        { id: 46, status: 'open', cat: 'duell', tier: 1, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Starrer Blick',
-          prompt: 'Schweigend in die Augen schauen. Wer zuerst grinst, lacht oder wegschaut, verliert sofort.',
-          rule: 'Ab 30 s darf die Gruppe im Hintergrund Grimassen ziehen.',
-          goal: 'Länger ernst bleiben als der Gegner.' },
-        { id: 47, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Blitz-Hand (Codewort)',
-          prompt: 'Ein Chip liegt exakt zwischen euren Händen. Der GM erzählt frei drauflos — erst beim Codewort (z. B. „Banane“) greift ihr zu.',
-          rule: 'Vorzeitiges Zucken verliert sofort.',
-          goal: 'Chip zuerst nach dem Codewort geschnappt.' },
-        { id: 48, status: 'open', cat: 'duell', tier: 1, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Daumen-Krieg (Bo3)',
-          prompt: 'Klassisches Daumen-Ringen mit derselben Handseite. Best of 3 Runden.',
-          rule: 'Daumen muss 2 Sekunden festgedrückt werden.',
-          goal: 'Zuerst 2 Punkte holen.' },
-        { id: 49, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: 'blind10', enabled: true, title: '10-Sekunden-Blindstopp',
-          prompt: 'Beide stoppen blind im Kopf exakt bei 10,00 Sekunden. Kein Zählen mit Lippen oder Klopfen.',
-          rule: 'Die Stoppuhr bleibt verborgen; näher an 10,00 s gewinnt.',
-          goal: 'Geringere Abweichung von 10,00 s.' },
-        { id: 50, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: 'reaction', enabled: true, title: 'Reaktions-Buzzer',
-          prompt: 'Live-Duell direkt auf dem Smartphone: Beide tippen, sobald das Feld smaragdgrün wird.',
-          rule: 'Fehlstart verliert sofort; sonst entscheiden Millisekunden.',
-          goal: 'Schnellere Reaktionszeit.' },
-        { id: 51, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Rückwärts-Buchstabieren',
-          prompt: 'Der GM ruft beiden ein 6–8-buchstabiges Alltagswort zu (z. B. „Fahrrad“). Wer es zuerst fehlerfrei rückwärts buchstabiert, gewinnt.',
-          rule: 'Erster sauberer Versuch zählt.',
-          goal: 'Wort schneller fehlerfrei rückwärts sagen.' },
-        { id: 52, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Wort-Tennis (Endbuchstabe)',
-          prompt: 'Gemeinsame Kategorie (Essen, Tiere, Marken). Jedes neue Wort startet mit dem letzten Buchstaben des vorigen.',
-          rule: 'Max. 3 s Pause, keine Wiederholungen.',
-          goal: 'Gegner stockt oder wiederholt sich zuerst.' },
-        { id: 53, status: 'open', cat: 'duell', tier: 1, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Kompliment-Duell',
-          prompt: 'Macht euch im schnellen Wechsel ernsthaft übertriebene Komplimente — ohne zu lachen, zu stocken oder „Danke“ zu sagen.',
-          rule: 'Max. 3 s Pause.',
-          goal: 'Gegner bricht oder lacht zuerst.' },
-        { id: 54, status: 'open', cat: 'duell', tier: 3, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: 45, enabled: true, title: 'Nicht-Ja-Nicht-Nein',
-          prompt: 'Der Starter stellt 45 Sekunden lang schnelle Fragen. Der Verteidiger darf weder „Ja“, „Nein“, „Ähm“ noch Nicken/Kopfschütteln nutzen.',
-          rule: 'Versprecher = sofortiger Sieg für Starter.',
-          goal: '45 s durchhalten oder austricksen.' },
-        { id: 55, status: 'open', cat: 'duell', tier: 3, mode: 'both', tags: ['ball'], requiresLongBall: true, timer: 'ball', enabled: true, title: 'Kugel-Countdown (−3)',
-          prompt: 'Kugel anwerfen, dann im Wechsel in 3er-Schritten rückwärts ab 100 zählen (100 – 97 – 94 …).',
-          rule: 'Rechenfehler oder beim Stillstand dran = verloren.',
-          goal: 'Fehlerfrei bleiben, bis die Kugel liegt.' },
-        { id: 56, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: '1-Sekunden-Intro',
-          prompt: 'GM spielt kurz das Intro bekannter Songs an. Wer zuerst Titel oder Interpret ruft, punktet. Best of 3 Songs.',
-          rule: 'Nur erster richtiger Zuruf zählt.',
-          goal: 'Zuerst 2 Songs erraten.' },
-        { id: 57, status: 'open', cat: 'duell', tier: 1, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: 20, enabled: true, title: '1-Hand-Chip-Turm',
-          prompt: 'Gleich viele Chips oder Münzen nehmen und nur mit der schwachen Hand in 20 Sekunden stapeln.',
-          rule: 'Nach Ablauf zählt nur ein stehender Turm.',
-          goal: 'Höchster stehender Turm nach 20 s.' },
-        { id: 58, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Zahlen-Bluff (Morra)',
-          prompt: 'Beide verstecken 0–3 Finger hinter dem Rücken und rufen auf Drei die geschätzte Gesamtsumme (0–6), während sie aufdecken.',
-          rule: 'Bei Fehlschuss sofort nächste Runde.',
-          goal: 'Erster exakter Summen-Treffer gewinnt.' },
-        { id: 59, status: 'open', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: null, enabled: true, title: 'Geräusch-Duell',
-          prompt: 'GM zeigt euch heimlich denselben Begriff (z. B. „Mikrowelle“, „Zahnarzt“). Ihr macht nur Geräusche — keine Worte, keine Hände.',
-          rule: 'Gruppe wählt direkt per Handzeichen den besseren Versuch.',
-          goal: 'Mehrheit stimmt für dich.' },
-        { id: 60, status: 'confirmed', cat: 'duell', tier: 2, mode: 'both', tags: ['duell'], requiresLongBall: false, timer: 30, enabled: true, title: '3-Emoji-Sprint',
-          prompt: 'GM gibt eine Situation (z. B. „schlimmstes erstes Date“). Beide tippen in 30 Sek. genau 3 Emojis als Story. Danach stimmt die Gruppe ab.',
-          rule: 'Exakt 3 Emojis, keine Buchstaben. Auf Drei hochhalten & abstimmen.',
-          goal: 'Mehrheits-Jury entscheidet den Gewinner.' },
-
-        {"id": 61, "status": "confirmed", "cat": "duell", "tier": 1, "mode": "both", "tags": [], "requiresLongBall": false, "timer": null, "enabled": true, "title": "Kopf oder Zahlwort", "prompt": "Die Spielleitung nennt abwechselnd beiden Personen dieselbe Kategorie. Antwortet mit einem Begriff, der genau zwei Silben hat.", "rule": "Abwechselnd spielen. Wiederholungen und mehr als drei Sekunden Bedenkzeit zählen als Fehler.", "goal": "Wer den ersten Fehler macht, verliert."},
-        {"id": 62, "status": "confirmed", "cat": "duell", "tier": 1, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 20, "enabled": true, "title": "Spiegelduell", "prompt": "Die Spielleitung macht nacheinander fünf kleine Handbewegungen. Ihr versucht beide, sie wie im Spiegel nachzumachen.", "rule": "Die Spielleitung wertet jede Bewegung einzeln. Bei Gleichstand folgt eine weitere Bewegung.", "goal": "Wer mehr Bewegungen korrekt spiegelt, gewinnt."},
-        {"id": 63, "status": "confirmed", "cat": "duell", "tier": 2, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 30, "enabled": true, "title": "Ein Satz im Wechsel", "prompt": "Ihr erfindet zusammen einen Satz, immer ein Wort pro Person. Jedes neue Wort muss den Satz sinnvoll fortsetzen.", "rule": "Zögern über drei Sekunden, Wiederholung oder ein unsinniger Anschluss kosten den Sieg.", "goal": "Wer länger fehlerfrei bleibt, gewinnt. Bei Zeitablauf beginnt ein neuer Satz."},
-        {"id": 64, "status": "confirmed", "cat": "duell", "tier": 3, "mode": "both", "tags": [], "requiresLongBall": false, "timer": null, "enabled": true, "title": "Wortkette rückwärts", "prompt": "Die Spielleitung nennt abwechselnd jeder Person ein Wort mit fünf Buchstaben. Antwortet jeweils mit dem letzten, dem ersten und dem mittleren Buchstaben.", "rule": "Für jede richtige Folge gibt es einen Treffer. Gleiche Anzahl Versuche für beide.", "goal": "Wer zuerst drei Treffer hat, gewinnt. Ein Gleichstand geht in die Stichrunde."},
-        {"id": 65, "status": "confirmed", "cat": "story", "tier": 1, "mode": "both", "tags": [], "requiresLongBall": false, "timer": null, "enabled": true, "title": "Überraschend gut", "prompt": "Erzähl von einer Sache, von der du wenig erwartet hast und die dann richtig gut war.", "rule": "Nenne den Moment, in dem deine Meinung gekippt ist.", "goal": "Erwartung und Wendepunkt erzählt."},
-        {"id": 66, "status": "confirmed", "cat": "story", "tier": 1, "mode": "both", "tags": [], "requiresLongBall": false, "timer": null, "enabled": true, "title": "Dein Alltagsritual", "prompt": "Welche kleine Sache machst du immer auf dieselbe Weise? Lass die anderen deine Begründung erraten.", "rule": "Erst das Ritual nennen, danach auflösen.", "goal": "Ritual und Erklärung geteilt."},
-        {"id": 67, "status": "confirmed", "cat": "story", "tier": 2, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 45, "enabled": true, "title": "Der verlorene Nachmittag", "prompt": "Erzähle in 45 Sekunden von einem Plan, der komplett anders endete als gedacht.", "rule": "Beginne mit „Eigentlich wollten wir nur …“. Lass Namen weg, wenn du magst.", "goal": "Plan, Wendung und Ende erzählt."},
-        {"id": 68, "status": "confirmed", "cat": "story", "tier": 2, "mode": "both", "tags": [], "requiresLongBall": false, "timer": null, "enabled": true, "title": "Der Rat von morgen", "prompt": "Welchen kleinen Rat würdest du deinem Ich von vor einem Jahr geben?", "rule": "Nenne eine konkrete Situation, in der dir der Rat geholfen hätte.", "goal": "Rat und Situation geteilt."},
-        {"id": 69, "status": "confirmed", "cat": "raetsel", "tier": 1, "mode": "both", "tags": [], "requiresLongBall": false, "timer": null, "enabled": true, "title": "Die Lücke", "prompt": "Welche Zahl folgt in dieser Reihe: 2, 6, 12, 20, 30, …?", "rule": "Erkläre dein Muster. Die Runde prüft es anschließend anhand der Auflösung.", "goal": "42. Die Abstände sind 4, 6, 8, 10 und anschließend 12."},
-        {"id": 70, "status": "confirmed", "cat": "raetsel", "tier": 1, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 20, "enabled": true, "title": "Falsche Reihenfolge", "prompt": "Sortiere diese Wörter nach Buchstabenanzahl: Komet, Gold, Taschenlampe, Würfel.", "rule": "Sag die Wörter in aufsteigender Reihenfolge. Ä zählt als ein Buchstabe.", "goal": "Gold (4), Komet (5), Würfel (6), Taschenlampe (12)."},
-        {"id": 71, "status": "confirmed", "cat": "raetsel", "tier": 2, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 30, "enabled": true, "title": "Das Altersrätsel", "prompt": "Jemand ist heute doppelt so alt wie vor sieben Jahren. Wie alt ist die Person heute?", "rule": "Sag das Alter und erkläre, wie du darauf gekommen bist.", "goal": "14 Jahre. Vor sieben Jahren war die Person 7."},
-        {"id": 72, "status": "confirmed", "cat": "raetsel", "tier": 3, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 35, "enabled": true, "title": "Drei Schalter", "prompt": "Vor einem Raum sind drei Schalter. Nur einer schaltet die Glühlampe im Raum. Du darfst den Raum einmal betreten. Wie findest du den richtigen Schalter?", "rule": "Du kannst die Schalter vor dem Betreten beliebig bedienen. Die Glühlampe wird warm.", "goal": "Schalter A eine Weile einschalten und wieder ausschalten. B einschalten. Lampe an: B. Lampe aus und warm: A. Lampe aus und kalt: C."},
-        {"id": 73, "status": "confirmed", "cat": "show", "tier": 1, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 20, "enabled": true, "title": "Außer Betrieb", "prompt": "Halte als Nachrichtensprecher eine Eilmeldung über einen kaputten Toaster.", "rule": "Erfinde einen Ortsnamen und zitiere eine erfundene Person.", "goal": "Die Jury gibt grünes Licht, wenn beides vorkommt."},
-        {"id": 74, "status": "confirmed", "cat": "show", "tier": 2, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 30, "enabled": true, "title": "Das schlechteste Verkaufsgespräch", "prompt": "Verkaufe der Runde einen Regenschirm mit Loch als Luxusprodukt.", "rule": "Nenne zwei Vorteile des Lochs. Keine Vorbereitung.", "goal": "Die Jury stimmt ab, ob beide Vorteile überzeugen."},
-        {"id": 75, "status": "confirmed", "cat": "show", "tier": 2, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 30, "enabled": true, "title": "Synchronstimme", "prompt": "Eine Person bewegt stumm den Mund und gestikuliert. Du sprichst live ihre Rolle, als wärt ihr in einer schlechten Naturdoku.", "rule": "Die Runde wählt vor dem Start das beobachtete Tier.", "goal": "Die Jury akzeptiert die Szene, wenn das gewählte Tier erkennbar ist."},
-        {"id": 76, "status": "confirmed", "cat": "show", "tier": 3, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 40, "enabled": true, "title": "Drei Genres", "prompt": "Erzähle, wie du im Supermarkt Milch holst: als Thriller, Märchen und Fußballkommentar.", "rule": "Wechsle das Genre auf Zuruf der Spielleitung.", "goal": "Die Jury erkennt alle drei Genres."},
-        {"id": 77, "status": "confirmed", "cat": "chaos", "tier": 4, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 25, "enabled": true, "title": "Das letzte Wort", "prompt": "Die Spielleitung nennt eine Kategorie. Reihum nennt ihr einen passenden Begriff.", "rule": "Maximal zwei Sekunden Pause, keine Wiederholung. Du beginnst und musst bei Ablauf noch im Spiel sein.", "goal": "Überstanden: +5 Punkte und bis zu 2 Chips."},
-        {"id": 78, "status": "confirmed", "cat": "chaos", "tier": 4, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 30, "enabled": true, "title": "Verbotener Buchstabe", "prompt": "Erkläre deinen Weg hierher, ohne ein Wort zu sagen, das mit S beginnt.", "rule": "Die Runde hört mit. Bei einem Versprecher ist der Versuch vorbei.", "goal": "30 Sekunden ohne S-Anfang: +5 Punkte und bis zu 2 Chips."},
-        {"id": 79, "status": "confirmed", "cat": "chaos", "tier": 4, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 20, "enabled": true, "title": "Der Tisch diktiert", "prompt": "Die anderen rufen abwechselnd drei harmlose Wörter. Baue sie in eine einzige zusammenhängende Geschichte ein.", "rule": "Die Wörter werden erst nach dem Timerstart genannt.", "goal": "Alle drei Wörter sinnvoll eingebaut: +5 Punkte und bis zu 2 Chips."},
-        {"id": 80, "status": "confirmed", "cat": "chaos", "tier": 4, "mode": "both", "tags": [], "requiresLongBall": false, "timer": 20, "enabled": true, "title": "Stumme Reihenfolge", "prompt": "Stellt euch am Tisch in Reihenfolge eurer Geburtstagsmonate auf. Du koordinierst die Gruppe nur mit Gesten.", "rule": "Monat und Tag zählen, das Geburtsjahr spielt keine Rolle. Reden ist tabu.", "goal": "Reihenfolge stimmt: +5 Punkte und bis zu 2 Chips."}
+        {"status":"confirmed","mode":"both","tags":["galerie"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":1,"cat":"story","tier":1,"timer":null,"title":"Zeitreise","prompt":"Zeige das älteste Foto auf deinem Handy und erzähle die Geschichte dahinter.","rule":"Galerie ganz nach oben scrollen und kurz erzählen.","goal":"Foto gezeigt und Geschichte erzählt."},
+        {"status":"confirmed","mode":"both","tags":["galerie"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":2,"cat":"story","tier":1,"timer":null,"title":"Zwei Jahre zurück","prompt":"Gehe in deiner Galerie genau zwei Jahre zurück und zeige das erste Foto, das du an diesem Datum gemacht hast.","rule":"Kein Foto an genau diesem Datum? Dann das nächstgelegene Bild.","goal":"Foto gezeigt und kurz eingeordnet."},
+        {"status":"confirmed","mode":"both","tags":["chat"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":3,"cat":"story","tier":2,"timer":null,"title":"WhatsApp-Archäologie","prompt":"Suche in WhatsApp nach dem Wort „Liebe“. Finde eine überraschende Nachricht und erzähle den Kontext.","rule":"Suchfunktion nutzen, Nachricht vorlesen oder zeigen.","goal":"Nachricht geteilt und Kontext erklärt."},
+        {"status":"confirmed","mode":"both","tags":["galerie"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":4,"cat":"story","tier":1,"timer":null,"title":"Alter Screenshot","prompt":"Zeige deinen ältesten Screenshot und erkläre, warum du ihn damals gespeichert hast.","rule":"Screenshot-Ordner öffnen und kurz kommentieren.","goal":"Screenshot gezeigt und Grund erklärt."},
+        {"status":"confirmed","mode":"both","tags":["gruppe"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":5,"cat":"story","tier":1,"timer":null,"title":"Emoji-Persönlichkeit","prompt":"Zeige deine fünf meistgenutzten Emojis. Die Gruppe interpretiert, was sie über dich aussagen.","rule":"Zuletzt verwendete Emojis zeigen und auf die Deutungen reagieren.","goal":"5 Emojis gezeigt und kommentiert."},
+        {"status":"confirmed","mode":"both","tags":["audio"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":6,"cat":"story","tier":2,"timer":null,"title":"Sprachnachricht","prompt":"Spiele eine deiner ältesten gespeicherten Sprachnachrichten ab.","rule":"Einen kurzen Ausschnitt auf Lautsprecher abspielen.","goal":"Sprachnachricht abgespielt."},
+        {"status":"confirmed","mode":"both","tags":["raten"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":7,"cat":"raetsel","tier":2,"timer":null,"title":"Google-Geständnis","prompt":"Zeige eine deiner letzten fünf Google-Suchanfragen. Die Gruppe muss erraten, warum du danach gesucht hast.","rule":"Nur die Suchanfrage zeigen. Nach dem Raten auflösen.","goal":"Suchanfrage gezeigt und Grund aufgelöst."},
+        {"status":"confirmed","mode":"both","tags":["chat"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":8,"cat":"story","tier":2,"timer":null,"title":"Verschollener Kontakt","prompt":"Suche einen alten Kontakt, mit dem du früher viel geschrieben hast. Erzähle, was aus dieser Bekanntschaft geworden ist.","rule":"Kurz erzählen, wie ihr euch kanntet und was heute los ist.","goal":"Ehrlich erzählt, was daraus wurde."},
+        {"status":"confirmed","mode":"both","tags":["galerie"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":9,"cat":"story","tier":2,"timer":null,"title":"Zufallsfund","prompt":"Scrolle zehn Sekunden blind durch deine Galerie. Zeige das Foto, bei dem du landest, und erzähle die Geschichte dazu.","rule":"Augen zu, scrollen, stoppen, zeigen.","goal":"Foto gezeigt und Geschichte erzählt."},
+        {"status":"confirmed","mode":"both","tags":["galerie"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":10,"cat":"story","tier":2,"timer":null,"title":"Beweisstück","prompt":"Zeige ein Foto, einen Screenshot oder eine Notiz, die eine Geschichte aus deinem Leben beweist, die dir sonst niemand glauben würde.","rule":"Einen digitalen Beweis auf dem Handy zeigen.","goal":"Beweisstück gezeigt und Geschichte geteilt."},
+        {"status":"confirmed","mode":"both","tags":["gruppe"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":11,"cat":"story","tier":2,"timer":null,"title":"Falsche Ersteinschätzung","prompt":"Welche Person am Tisch hast du beim ersten Kennenlernen völlig falsch eingeschätzt? Erkläre warum.","rule":"Ehrlich den Unterschied zwischen damals und heute schildern.","goal":"Person genannt und begründet."},
+        {"status":"confirmed","mode":"both","tags":["gruppe"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":12,"cat":"show","tier":1,"timer":30,"title":"Dein Leben als Film","prompt":"Die Gruppe hat 30 Sekunden, um deinem bisherigen Leben einen Filmtitel zu geben. Du entscheidest, welcher gewinnt.","rule":"30 s Ideen sammeln. Tippe danach unten den Sieger an.","goal":"Gewinner +2 Pkt. (+1 Chip wenn Bank > 0), du +1 Pkt. Keine Strafe!"},
+        {"status":"confirmed","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":13,"cat":"duell","tier":1,"timer":45,"title":"Geheime Gemeinsamkeit","prompt":"Finde innerhalb von 45 Sekunden eine Gemeinsamkeit mit deinem zugelosten Duell-Partner, die nicht offensichtlich ist.","rule":"Gemeinsam mit laufendem 45-s-Timer suchen.","goal":"Nicht offensichtliche Gemeinsamkeit in 45 s gefunden."},
+        {"status":"confirmed","mode":"party","tags":["gruppe"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":14,"cat":"story","tier":3,"timer":null,"title":"Fingerbekenntnis","prompt":"Alle zeigen gleichzeitig mit den Fingern, wie viele Beziehungen sie bisher hatten.","rule":"Auf Drei zeigen alle gleichzeitig.","goal":"Runde gemeinsam abgeschlossen."},
+        {"status":"confirmed","mode":"both","tags":["impro"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":15,"cat":"show","tier":1,"timer":20,"title":"Pinguin-Ausrede","prompt":"Erfinde innerhalb von 20 Sekunden eine überzeugende Erklärung dafür, warum du mit einem Pinguin im Supermarkt gesehen wurdest.","rule":"Sofort nach Timer-Start loslegen.","goal":"Jury entscheidet: Gut = geschafft, Schwach = Strafe."},
+        {"status":"confirmed","mode":"both","tags":["gruppe"],"requiresLongBall":false,"enabled":true,"content":"frage","spin":false,"id":16,"cat":"raetsel","tier":2,"timer":null,"title":"Mehrheitsmeinung","prompt":"Halte dir die Ohren zu. Die Runde einigt sich leise auf eine Antwort zur Frage unten. Danach rätst du, was die Mehrheit gewählt hat.","rule":"Die Spielleitung liest die Frage vor, während du nichts hörst.","goal":"Mehrheitsantwort korrekt erraten."},
+        {"status":"confirmed","mode":"both","tags":["gruppe"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":17,"cat":"story","tier":1,"timer":null,"title":"Zukunftswette","prompt":"Jeder sagt voraus, welcher Spieler in fünf Jahren etwas völlig Unerwartetes erreicht haben wird. Begründe deine Wahl.","rule":"Reihum eine kurze Prognose mit Begründung abgeben.","goal":"Begründete Vorhersage geteilt."},
+        {"status":"confirmed","mode":"both","tags":["solo"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":18,"cat":"story","tier":1,"timer":null,"title":"Unnötiger Luxus","prompt":"Was ist das unnötigste Geld, das du jemals ausgegeben hast? Erzähle, ob du es bereust.","rule":"Sache und Gefühl dazu ehrlich teilen.","goal":"Ehrlich beantwortet."},
+        {"status":"confirmed","mode":"party","tags":["solo"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":19,"cat":"story","tier":3,"timer":null,"title":"Fast erwischt","prompt":"Erzähle von einem Moment, in dem du beinahe bei etwas erwischt worden wärst.","rule":"Kurze, echte Story erzählen.","goal":"Story erzählt."},
+        {"status":"confirmed","mode":"both","tags":["solo"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":20,"cat":"story","tier":1,"timer":null,"title":"Kindheits-Ich","prompt":"Welche Sache aus deiner Kindheit würdest du heute gerne wieder machen, obwohl sie dir damals völlig normal vorkam?","rule":"Kurz erklären, warum du sie vermisst.","goal":"Ehrlich beantwortet."},
+        {"status":"confirmed","mode":"both","tags":["gruppe"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":21,"cat":"story","tier":2,"timer":null,"title":"Geheime Meinung","prompt":"Nenne eine harmlose, aber kontroverse Meinung, die du vertrittst. Die anderen müssen sich positionieren.","rule":"Alle anderen stimmen kurz zu oder widersprechen.","goal":"Meinung vertreten und Reaktionen abgeholt."},
+        {"status":"confirmed","mode":"both","tags":["raten"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":22,"cat":"raetsel","tier":1,"timer":null,"title":"Der schlimmste Kauf","prompt":"Was war dein schlechtester Kauf aller Zeiten? Die Gruppe rät, wie viel Geld du dafür ausgegeben hast.","rule":"Schritt 1: Kauf + echten Preis nennen (+2 Pkt.). Schritt 2: Nächster Tipp bekommt +2 Pkt. Bonus.","goal":"Ehrlich geteilt & besten Schätzer unten markiert."},
+        {"status":"confirmed","mode":"both","tags":["gruppe"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":23,"cat":"story","tier":2,"timer":null,"title":"Wer würde eher …?","prompt":"Situation: „Wer würde am ehesten spontan kündigen und nach Thailand auswandern?“ Alle zeigen gleichzeitig auf eine Person.","rule":"Auf Drei zeigen alle; die gewählte Person reagiert.","goal":"Abstimmung und Reaktion abgeschlossen."},
+        {"status":"confirmed","mode":"both","tags":["raten"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":24,"cat":"raetsel","tier":1,"timer":null,"title":"Wer kennt wen?","prompt":"Nenne drei Eigenschaften über dich (lege deine Top-Eigenschaft heimlich fest). Die anderen müssen erraten, welche am besten passt.","rule":"Nach dem Tippen der Gruppe auflösen.","goal":"Top-Eigenschaft korrekt aufgelöst."},
+        {"status":"confirmed","mode":"both","tags":["gruppe"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":25,"cat":"story","tier":1,"timer":null,"title":"Das geheime Talent","prompt":"Jeder nennt eine Person am Tisch und vermutet ein verborgenes Talent dieser Person. Die ausgewählte Person löst auf.","rule":"Reihum tippen und direkt auflösen.","goal":"Runde komplett aufgelöst."},
+        {"status":"confirmed","mode":"both","tags":["bluff"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":26,"cat":"raetsel","tier":2,"timer":null,"title":"Wahr oder erfunden?","prompt":"Erzähle eine kurze Geschichte, die wahr oder vollständig erfunden sein kann. Die anderen stimmen ab, danach wird aufgelöst.","rule":"Kurze Diskussion + Abstimmung, dann Auflösung.","goal":"Nach Abstimmung aufgelöst."},
+        {"status":"confirmed","mode":"both","tags":["impro"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":27,"cat":"show","tier":2,"timer":30,"title":"Der überzeugende Experte","prompt":"Erkläre 30 Sekunden lang das unten ausgeloste Thema, als wärst du Vollprofi. Die Gruppe darf drei Fragen stellen.","rule":"30 s Vortrag + max. 3 Fragen. Danach urteilt die Jury.","goal":"Jury entscheidet: Überzeugend = geschafft, Durchschaut = Strafe."},
+        {"status":"confirmed","mode":"both","tags":["bluff"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":28,"cat":"raetsel","tier":1,"timer":null,"title":"Zwei Wahrheiten, eine Lüge","prompt":"Erzähle drei Dinge über dich. Zwei sind wahr, eine ist erfunden. Die Gruppe muss den Bluff entlarven.","rule":"Kurze Rückfragen erlauben, dann abstimmen lassen.","goal":"Nach Abstimmung korrekt aufgelöst."},
+        {"status":"confirmed","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":29,"cat":"duell","tier":2,"timer":null,"title":"Synchron-Chaos","prompt":"Du und dein zugeloster Duell-Partner müssen gleichzeitig dieselbe Antwort auf eine Frage der Gruppe geben.","rule":"Auf Drei gleichzeitig rufen, ohne Absprache.","goal":"Identische Antwort = Sieg."},
+        {"status":"confirmed","mode":"both","tags":["impro"],"requiresLongBall":false,"enabled":true,"content":"tabu","spin":false,"id":30,"cat":"show","tier":3,"timer":60,"title":"Das verbotene Wort","prompt":"Sprich 60 Sekunden lang über deinen letzten Urlaub, ohne das Wort unten zu benutzen.","rule":"Flüssig sprechen, die anderen versuchen dich reinzulegen.","goal":"Jury entscheidet: 60 s durchgehalten = geschafft."},
+        {"status":"open","mode":"both","tags":["ball"],"requiresLongBall":true,"enabled":true,"content":null,"spin":false,"id":31,"cat":"chaos","tier":4,"timer":"ball","title":"Kugel-Stopp-Schock","prompt":"Du drehst die Kugel. Solange sie rollt, rufst du plötzlich „STOPP“. Alle knallen beide Hände flach auf den Tisch.","rule":"Wer zuletzt liegt oder bei einem Fake zuckt, kassiert die Chaos-Strafe.","goal":"Sauber ausgelöst, ohne selbst zuletzt zu liegen."},
+        {"status":"open","mode":"both","tags":["chips"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":32,"cat":"chaos","tier":4,"timer":null,"title":"Doppelt oder Nichts","prompt":"Sage vor dem nächsten Anwerfen laut Gerade oder Ungerade (optional extra Chip setzen).","rule":"Treffer = +5 Pkt. (+2 Chips), daneben = −1 Pkt. & Chaos-Strafe.","goal":"Parität richtig vorhergesagt. Extra-Einsatz: Bei Treffer kommt er zurück, dazu gibt es einen möglichen Bonus-Chip."},
+        {"status":"confirmed","mode":"party","tags":["chaos"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":33,"cat":"chaos","tier":4,"timer":null,"title":"Telefon-Roulette","prompt":"Wähle einen Freund/Bekannten aus deinen letzten 5 Kontakten (kein Job). Die Gruppe bestimmt eine konkrete Aufgabe für den kurzen Anruf auf Lautsprecher.","rule":"Nach Antwort oder 3 Klingelzeichen auflösen.","goal":"Anruf durchgezogen = +5 Pkt. (+2 Chips), sonst −1 & Chaos-Strafe."},
+        {"status":"confirmed","mode":"party","tags":["chaos"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":35,"cat":"chaos","tier":4,"timer":45,"title":"Heißer Stuhl","prompt":"45 Sekunden Kreuzverhör: Jede andere Person darf dir genau eine unangenehme Frage stellen. Antworte sofort ehrlich in einem Satz.","rule":"Kein „Kein Kommentar“.","goal":"Alle Fragen ehrlich beantwortet = +5 Pkt. (+2 Chips)."},
+        {"status":"open","mode":"both","tags":["chaos"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":36,"cat":"chaos","tier":4,"timer":null,"title":"Starr-Auktion","prompt":"Die Gruppe bietet reihum, wie viele Sekunden (10–60 s) du deinem Gegenüber ohne Lachen und Wegschauen in die Augen schaust.","rule":"Nach dem höchsten Gebot startet die Blick-Challenge.","goal":"Gebotene Sekunden durchgehalten."},
+        {"status":"open","mode":"both","tags":["chaos"],"requiresLongBall":false,"enabled":true,"content":"begriff","spin":false,"id":37,"cat":"chaos","tier":4,"timer":null,"title":"Pantomime-Stille-Post","prompt":"Alle außer dir schließen die Augen. Du siehst den Begriff unten und gibst ihn 5 Sekunden stumm an die nächste Person weiter, die ebenso weiter. Die letzte Person rät.","rule":"Keine Geräusche, keine Lippenbewegungen.","goal":"Letzte Person errät den Begriff sinngemäß."},
+        {"status":"open","mode":"both","tags":["chaos"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":38,"cat":"chaos","tier":4,"timer":30,"title":"Kompliment-Bombe","prompt":"Mach jeder Person am Tisch in 30 Sekunden ein konkretes Kompliment, ohne „nett“, „cool“, „gut“, „schön“ oder „toll“.","rule":"Max. 3 s Stocken zwischen Personen.","goal":"Alle in 30 s ohne verbotene Wörter erreicht."},
+        {"status":"open","mode":"both","tags":["chaos"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":39,"cat":"chaos","tier":4,"timer":null,"title":"Partner in Crime","prompt":"Wähle deinen Komplizen für die nächste Runde: Punktet einer von euch, bekommt der andere +1 Zusatzpunkt. Scheitert einer, ziehen beide eine Strafe.","rule":"Gilt bis zu deinem nächsten eigenen Zug.","goal":"Komplizen bestimmt."},
+        {"status":"confirmed","mode":"both","tags":["chaos"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":40,"cat":"chaos","tier":4,"timer":25,"title":"Tisch-Trommler","prompt":"Summ oder klopf einen bekannten Hit (nur „La-la“ oder Tisch-Rhythmus, keine Lyrics). Errät jemand den Song in 25 s?","rule":"Keine Songzeilen sprechen.","goal":"Song in 25 s erraten = +5 Pkt. (+2 Chips)."},
+        {"status":"open","mode":"both","tags":["galerie"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":43,"cat":"chaos","tier":4,"timer":null,"title":"Die 10-Foto-Wette","prompt":"Wähle eine Person und tippe laut (0–10), wie viele ihrer letzten 10 Fotos KEINE Person zeigen. Sie zählt still durch.","rule":"Auf ±1 genau richtig = +5 Pkt. (+2 Chips).","goal":"Schätzung trifft auf ±1 genau."},
+        {"status":"confirmed","mode":"both","tags":["chaos"],"requiresLongBall":false,"enabled":true,"content":"thema","spin":false,"id":44,"cat":"chaos","tier":4,"timer":null,"title":"Chaos-Kette","prompt":"Reihum ruft jede Person in unter 3 Sekunden etwas Neues zum Thema unten.","rule":"Wer zuerst stockt oder wiederholt, bekommt direkt die Chaos-Strafe (unten wählbar oder Gruppe).","goal":"2 Runden bestanden = +5 Pkt. Sonst Verlierer bestrafen."},
+        {"status":"open","mode":"both","tags":["ball"],"requiresLongBall":true,"enabled":true,"content":"kategorie","spin":false,"id":45,"cat":"duell","tier":1,"timer":"ball","title":"Kugel-Alphabet","prompt":"Kategorie wählen (Städte, Berufe, Dinge im Bad) und Kugel anwerfen. Im Wechsel Begriffe nennen, wer beim Stillstand dran ist, verliert.","rule":"Timer ist die echte Roulette-Kugel.","goal":"Nicht dran sein, wenn die Kugel liegt."},
+        {"status":"open","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":46,"cat":"duell","tier":1,"timer":null,"title":"Starrer Blick","prompt":"Schweigend in die Augen schauen. Wer zuerst grinst, lacht oder wegschaut, verliert sofort.","rule":"Ab 30 s darf die Gruppe im Hintergrund Grimassen ziehen.","goal":"Länger ernst bleiben als der Gegner."},
+        {"status":"open","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":"codewort","spin":false,"id":47,"cat":"duell","tier":2,"timer":null,"title":"Blitz-Hand (Codewort)","prompt":"Ein Chip liegt genau zwischen euren Händen. Die Spielleitung erzählt frei drauflos. Erst beim Codewort unten greift ihr zu.","rule":"Vorzeitiges Zucken verliert sofort.","goal":"Chip zuerst nach dem Codewort geschnappt."},
+        {"status":"open","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":48,"cat":"duell","tier":1,"timer":null,"title":"Daumen-Krieg (Bo3)","prompt":"Klassisches Daumen-Ringen mit derselben Handseite. Best of 3 Runden.","rule":"Daumen muss 2 Sekunden festgedrückt werden.","goal":"Zuerst 2 Punkte holen."},
+        {"status":"open","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":49,"cat":"duell","tier":2,"timer":"blind10","title":"10-Sekunden-Blindstopp","prompt":"Beide stoppen blind im Kopf exakt bei 10,00 Sekunden. Kein Zählen mit Lippen oder Klopfen.","rule":"Die Stoppuhr bleibt verborgen; näher an 10,00 s gewinnt.","goal":"Geringere Abweichung von 10,00 s."},
+        {"status":"open","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":50,"cat":"duell","tier":2,"timer":"reaction","title":"Reaktions-Buzzer","prompt":"Live-Duell direkt auf dem Smartphone: Beide tippen, sobald das Feld smaragdgrün wird.","rule":"Fehlstart verliert sofort; sonst entscheiden Millisekunden.","goal":"Schnellere Reaktionszeit."},
+        {"status":"open","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":"wort","spin":false,"id":51,"cat":"duell","tier":2,"timer":null,"title":"Rückwärts-Buchstabieren","prompt":"Wer das Wort unten zuerst fehlerfrei rückwärts buchstabiert, gewinnt.","rule":"Erster sauberer Versuch zählt.","goal":"Wort schneller fehlerfrei rückwärts sagen."},
+        {"status":"open","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":"kategorie","spin":false,"id":52,"cat":"duell","tier":2,"timer":null,"title":"Wort-Tennis (Endbuchstabe)","prompt":"Gemeinsame Kategorie (Essen, Tiere, Marken). Jedes neue Wort startet mit dem letzten Buchstaben des vorigen.","rule":"Max. 3 s Pause, keine Wiederholungen.","goal":"Gegner stockt oder wiederholt sich zuerst."},
+        {"status":"open","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":53,"cat":"duell","tier":1,"timer":null,"title":"Kompliment-Duell","prompt":"Macht euch im schnellen Wechsel ernsthaft übertriebene Komplimente, ohne zu lachen, zu stocken oder „Danke“ zu sagen.","rule":"Max. 3 s Pause.","goal":"Gegner bricht oder lacht zuerst."},
+        {"status":"open","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":54,"cat":"duell","tier":3,"timer":45,"title":"Nicht-Ja-Nicht-Nein","prompt":"Der Starter stellt 45 Sekunden lang schnelle Fragen. Der Verteidiger darf weder „Ja“, „Nein“, „Ähm“ noch Nicken/Kopfschütteln nutzen.","rule":"Versprecher = sofortiger Sieg für Starter.","goal":"45 s durchhalten oder austricksen."},
+        {"status":"open","mode":"both","tags":["ball"],"requiresLongBall":true,"enabled":true,"content":null,"spin":false,"id":55,"cat":"duell","tier":3,"timer":"ball","title":"Kugel-Countdown (−3)","prompt":"Kugel anwerfen, dann im Wechsel in 3er-Schritten rückwärts ab 100 zählen (100, 97, 94 …).","rule":"Rechenfehler oder beim Stillstand dran = verloren.","goal":"Fehlerfrei bleiben, bis die Kugel liegt."},
+        {"status":"open","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":56,"cat":"duell","tier":2,"timer":null,"title":"1-Sekunden-Intro","prompt":"GM spielt kurz das Intro bekannter Songs an. Wer zuerst Titel oder Interpret ruft, punktet. Best of 3 Songs.","rule":"Nur erster richtiger Zuruf zählt.","goal":"Zuerst 2 Songs erraten."},
+        {"status":"open","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":57,"cat":"duell","tier":1,"timer":20,"title":"1-Hand-Chip-Turm","prompt":"Gleich viele Chips oder Münzen nehmen und nur mit der schwachen Hand in 20 Sekunden stapeln.","rule":"Nach Ablauf zählt nur ein stehender Turm.","goal":"Höchster stehender Turm nach 20 s."},
+        {"status":"open","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":58,"cat":"duell","tier":2,"timer":null,"title":"Zahlen-Bluff (Morra)","prompt":"Beide verstecken 0–3 Finger hinter dem Rücken und rufen auf Drei die geschätzte Gesamtsumme (0–6), während sie aufdecken.","rule":"Bei Fehlschuss sofort nächste Runde.","goal":"Erster exakter Summen-Treffer gewinnt."},
+        {"status":"open","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":"begriff","spin":false,"id":59,"cat":"duell","tier":2,"timer":null,"title":"Geräusch-Duell","prompt":"Ihr stellt beide den Begriff unten nur mit Geräuschen dar. Keine Worte, keine Hände.","rule":"Gruppe wählt direkt per Handzeichen den besseren Versuch.","goal":"Mehrheit stimmt für dich."},
+        {"status":"confirmed","mode":"both","tags":["duell"],"requiresLongBall":false,"enabled":true,"content":"situation","spin":false,"id":60,"cat":"duell","tier":2,"timer":30,"title":"3-Emoji-Sprint","prompt":"Beide tippen in 30 Sekunden genau 3 Emojis, die die Situation unten als Geschichte erzählen. Danach stimmt die Gruppe ab.","rule":"Exakt 3 Emojis, keine Buchstaben. Auf Drei hochhalten & abstimmen.","goal":"Mehrheits-Jury entscheidet den Gewinner."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":"kategorie","spin":false,"id":61,"cat":"duell","tier":1,"timer":null,"title":"Kopf oder Zahlwort","prompt":"Die Spielleitung nennt abwechselnd beiden Personen dieselbe Kategorie. Antwortet mit einem Begriff, der genau zwei Silben hat.","rule":"Abwechselnd spielen. Wiederholungen und mehr als drei Sekunden Bedenkzeit zählen als Fehler.","goal":"Wer den ersten Fehler macht, verliert."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":62,"cat":"duell","tier":1,"timer":20,"title":"Spiegelduell","prompt":"Die Spielleitung macht nacheinander fünf kleine Handbewegungen. Ihr versucht beide, sie wie im Spiegel nachzumachen.","rule":"Die Spielleitung wertet jede Bewegung einzeln. Bei Gleichstand folgt eine weitere Bewegung.","goal":"Wer mehr Bewegungen korrekt spiegelt, gewinnt."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":63,"cat":"duell","tier":2,"timer":30,"title":"Ein Satz im Wechsel","prompt":"Ihr erfindet zusammen einen Satz, immer ein Wort pro Person. Jedes neue Wort muss den Satz sinnvoll fortsetzen.","rule":"Zögern über drei Sekunden, Wiederholung oder ein unsinniger Anschluss kosten den Sieg.","goal":"Wer länger fehlerfrei bleibt, gewinnt. Bei Zeitablauf beginnt ein neuer Satz."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":64,"cat":"duell","tier":3,"timer":null,"title":"Wortkette rückwärts","prompt":"Die Spielleitung nennt abwechselnd jeder Person ein Wort mit fünf Buchstaben. Antwortet jeweils mit dem letzten, dem ersten und dem mittleren Buchstaben.","rule":"Für jede richtige Folge gibt es einen Treffer. Gleiche Anzahl Versuche für beide.","goal":"Wer zuerst drei Treffer hat, gewinnt. Ein Gleichstand geht in die Stichrunde."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":65,"cat":"story","tier":1,"timer":null,"title":"Überraschend gut","prompt":"Erzähl von einer Sache, von der du wenig erwartet hast und die dann richtig gut war.","rule":"Nenne den Moment, in dem deine Meinung gekippt ist.","goal":"Erwartung und Wendepunkt erzählt."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":66,"cat":"story","tier":1,"timer":null,"title":"Dein Alltagsritual","prompt":"Welche kleine Sache machst du immer auf dieselbe Weise? Lass die anderen deine Begründung erraten.","rule":"Erst das Ritual nennen, danach auflösen.","goal":"Ritual und Erklärung geteilt."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":67,"cat":"story","tier":2,"timer":45,"title":"Der verlorene Nachmittag","prompt":"Erzähle in 45 Sekunden von einem Plan, der komplett anders endete als gedacht.","rule":"Beginne mit „Eigentlich wollten wir nur …“. Lass Namen weg, wenn du magst.","goal":"Plan, Wendung und Ende erzählt."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":68,"cat":"story","tier":2,"timer":null,"title":"Der Rat von morgen","prompt":"Welchen kleinen Rat würdest du deinem Ich von vor einem Jahr geben?","rule":"Nenne eine konkrete Situation, in der dir der Rat geholfen hätte.","goal":"Rat und Situation geteilt."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":69,"cat":"raetsel","tier":1,"timer":null,"title":"Die Lücke","prompt":"Welche Zahl folgt in dieser Reihe: 2, 6, 12, 20, 30, …?","rule":"Erkläre dein Muster. Die Runde prüft es anschließend anhand der Auflösung.","goal":"42. Die Abstände sind 4, 6, 8, 10 und anschließend 12."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":70,"cat":"raetsel","tier":1,"timer":20,"title":"Falsche Reihenfolge","prompt":"Sortiere diese Wörter nach Buchstabenanzahl: Komet, Gold, Taschenlampe, Würfel.","rule":"Sag die Wörter in aufsteigender Reihenfolge. Ä zählt als ein Buchstabe.","goal":"Gold (4), Komet (5), Würfel (6), Taschenlampe (12)."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":71,"cat":"raetsel","tier":2,"timer":30,"title":"Das Altersrätsel","prompt":"Jemand ist heute doppelt so alt wie vor sieben Jahren. Wie alt ist die Person heute?","rule":"Sag das Alter und erkläre, wie du darauf gekommen bist.","goal":"14 Jahre. Vor sieben Jahren war die Person 7."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":72,"cat":"raetsel","tier":3,"timer":35,"title":"Drei Schalter","prompt":"Vor einem Raum sind drei Schalter. Nur einer schaltet die Glühlampe im Raum. Du darfst den Raum einmal betreten. Wie findest du den richtigen Schalter?","rule":"Du kannst die Schalter vor dem Betreten beliebig bedienen. Die Glühlampe wird warm.","goal":"Schalter A eine Weile einschalten und wieder ausschalten. B einschalten. Lampe an: B. Lampe aus und warm: A. Lampe aus und kalt: C."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":73,"cat":"show","tier":1,"timer":20,"title":"Außer Betrieb","prompt":"Halte als Nachrichtensprecher eine Eilmeldung über einen kaputten Toaster.","rule":"Erfinde einen Ortsnamen und zitiere eine erfundene Person.","goal":"Die Jury gibt grünes Licht, wenn beides vorkommt."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":74,"cat":"show","tier":2,"timer":30,"title":"Das schlechteste Verkaufsgespräch","prompt":"Verkaufe der Runde einen Regenschirm mit Loch als Luxusprodukt.","rule":"Nenne zwei Vorteile des Lochs. Keine Vorbereitung.","goal":"Die Jury stimmt ab, ob beide Vorteile überzeugen."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":75,"cat":"show","tier":2,"timer":30,"title":"Synchronstimme","prompt":"Eine Person bewegt stumm den Mund und gestikuliert. Du sprichst live ihre Rolle, als wärt ihr in einer schlechten Naturdoku.","rule":"Die Runde wählt vor dem Start das beobachtete Tier.","goal":"Die Jury akzeptiert die Szene, wenn das gewählte Tier erkennbar ist."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":76,"cat":"show","tier":3,"timer":40,"title":"Drei Genres","prompt":"Erzähle, wie du im Supermarkt Milch holst: als Thriller, Märchen und Fußballkommentar.","rule":"Wechsle das Genre auf Zuruf der Spielleitung.","goal":"Die Jury erkennt alle drei Genres."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":"kategorie","spin":false,"id":77,"cat":"chaos","tier":4,"timer":25,"title":"Das letzte Wort","prompt":"Die Spielleitung nennt eine Kategorie. Reihum nennt ihr einen passenden Begriff.","rule":"Maximal zwei Sekunden Pause, keine Wiederholung. Du beginnst und musst bei Ablauf noch im Spiel sein.","goal":"Überstanden: +5 Punkte und bis zu 2 Chips."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":78,"cat":"chaos","tier":4,"timer":30,"title":"Verbotener Buchstabe","prompt":"Erkläre deinen Weg hierher, ohne ein Wort zu sagen, das mit S beginnt.","rule":"Die Runde hört mit. Bei einem Versprecher ist der Versuch vorbei.","goal":"30 Sekunden ohne S-Anfang: +5 Punkte und bis zu 2 Chips."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":79,"cat":"chaos","tier":4,"timer":20,"title":"Der Tisch diktiert","prompt":"Die anderen rufen abwechselnd drei harmlose Wörter. Baue sie in eine einzige zusammenhängende Geschichte ein.","rule":"Die Wörter werden erst nach dem Timerstart genannt.","goal":"Alle drei Wörter sinnvoll eingebaut: +5 Punkte und bis zu 2 Chips."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":80,"cat":"chaos","tier":4,"timer":20,"title":"Stumme Reihenfolge","prompt":"Stellt euch am Tisch in Reihenfolge eurer Geburtstagsmonate auf. Du koordinierst die Gruppe nur mit Gesten.","rule":"Monat und Tag zählen, das Geburtsjahr spielt keine Rolle. Reden ist tabu.","goal":"Reihenfolge stimmt: +5 Punkte und bis zu 2 Chips."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":81,"cat":"duell","tier":1,"timer":null,"title":"Pokerface","prompt":"Nimm 0 bis 3 Chips verdeckt in die Faust. Dein Duell-Partner rät die Anzahl. Danach tauscht ihr.","rule":"Jede Person rät einmal. Ein Treffer zählt als Punkt.","goal":"Mehr Treffer gewinnen. Bei Gleichstand eine Runde mehr."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":82,"cat":"show","tier":1,"timer":20,"title":"Croupier","prompt":"Sag den nächsten Dreh an wie ein Croupier in Monte Carlo: Einsätze bitte, nichts geht mehr, große Show.","rule":"Mit Handbewegungen, Ernst und mindestens einem französischen Wort.","goal":"Die Jury entscheidet."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":83,"cat":"story","tier":2,"timer":null,"title":"High Roller","prompt":"Was war das größte Risiko, das du je eingegangen bist, ohne zu wissen, wie es ausgeht?","rule":"Erzähl auch, wie es ausgegangen ist.","goal":"Geschichte erzählt."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":true,"id":84,"cat":"duell","tier":1,"timer":null,"title":"Zahl gewinnt","prompt":"Ihr zeigt gleichzeitig mit den Fingern eine Zahl von 1 bis 10. Dann wird gedreht. Wer näher an der gelandeten Zahl liegt, gewinnt.","rule":"Erst zeigen, dann drehen. Gleich nah: noch einmal.","goal":"Näher an der Zahl gewinnt."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":85,"cat":"raetsel","tier":1,"timer":20,"title":"Das Rad im Kopf","prompt":"Nenne alle Zahlen auf unserem Rad, die durch 3 teilbar sind, rückwärts. Sag danach ihre Summe.","rule":"20 Sekunden, kein Handy.","goal":"12, 9, 6, 3. Summe 30."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":true,"id":86,"cat":"chaos","tier":4,"timer":null,"title":"Die Bank gewinnt immer","prompt":"Du bist die Bank. Jede andere Person nennt laut eine andere Zahl von 1 bis 12. Dann wird gedreht.","rule":"Trifft niemand die gelandete Zahl, gewinnt die Bank.","goal":"Niemand trifft: geschafft."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":87,"cat":"story","tier":1,"timer":null,"title":"Jackpot","prompt":"Die Runde rät zuerst: Was machst du mit 100.000 € als Allererstes? Dann löst du auf.","rule":"Jede Person gibt einen Tipp ab.","goal":"Ehrlich aufgelöst."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":88,"cat":"story","tier":1,"timer":null,"title":"Glückssträhne","prompt":"Erzähl von deinem größten Glücksmoment, der reiner Zufall war.","rule":"Kurz und ehrlich.","goal":"Moment erzählt."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":89,"cat":"story","tier":1,"timer":null,"title":"Pech gehabt","prompt":"Erzähl von deinem größten Pech, über das du heute lachen kannst.","rule":"Kurz und ehrlich.","goal":"Geschichte erzählt."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":90,"cat":"chaos","tier":4,"timer":null,"title":"Chip-Raub","prompt":"Wähle unten eine Person. Ihr spielt Schere, Stein, Papier, Best of 3.","rule":"Gewinnst du, bekommst du bis zu 2 Chips von ihr statt aus der Bank.","goal":"Best of 3 gewonnen."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":91,"cat":"raetsel","tier":1,"timer":null,"title":"Casino-Wissen","prompt":"Wie viele Zahlen hat ein europäisches Roulette, und welche Farbe hat die Null?","rule":"Beides muss stimmen.","goal":"37 Zahlen (0 bis 36). Die Null ist grün."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":92,"cat":"show","tier":2,"timer":30,"title":"Falsche Casino-Regel","prompt":"Erklär der Runde mit voller Überzeugung eine Casino-Regel, die es nicht gibt.","rule":"30 Sekunden. Die Runde darf eine Rückfrage stellen.","goal":"Die Jury entscheidet, ob es glaubwürdig klang."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":93,"cat":"duell","tier":2,"timer":null,"title":"Wahr oder Bluff","prompt":"Abwechselnd sagt jede Person einen Satz über sich. Die andere ruft „Wahr“ oder „Bluff“. Drei Runden.","rule":"Kein Nachfragen.","goal":"Wer öfter richtig liegt, gewinnt."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":94,"cat":"duell","tier":1,"timer":null,"title":"Chip-Schnippen","prompt":"Jede Person schnippt einen Chip über den Tisch. Wer näher an der Tischkante liegen bleibt, ohne runterzufallen, gewinnt.","rule":"Ein Versuch pro Person, Best of 3.","goal":"Zwei Runden gewonnen."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":95,"cat":"raetsel","tier":2,"timer":30,"title":"Die Quote","prompt":"Bei einem Dreh auf unserem Rad: Wie wahrscheinlich ist es, dass die Kugel auf einer geraden Zahl über 6 landet?","rule":"30 Sekunden. Als Bruch oder Prozent.","goal":"3 von 12, also 1/4 oder 25 %."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":96,"cat":"story","tier":3,"timer":null,"title":"Peinlichster Moment","prompt":"Erzähl den peinlichsten Moment der letzten zwölf Monate.","rule":"Die Runde darf eine Rückfrage stellen.","goal":"Geschichte erzählt."},
+        {"status":"confirmed","mode":"party","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":97,"cat":"story","tier":3,"timer":null,"title":"Kleine Notlüge","prompt":"Was war die letzte kleine Notlüge, die du erzählt hast, und wem?","rule":"Namen darfst du weglassen.","goal":"Ehrlich geteilt."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":98,"cat":"story","tier":1,"timer":null,"title":"Letztes Selfie","prompt":"Zeig dein letztes Selfie. Kein neues machen.","rule":"Erzähl, warum es entstanden ist.","goal":"Selfie gezeigt."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":99,"cat":"raetsel","tier":2,"timer":null,"title":"Bildschirmzeit","prompt":"Die Runde schätzt deine Bildschirmzeit von gestern. Dann zeigst du sie.","rule":"Jede Person nennt eine Zahl.","goal":"Liegt niemand auf eine Stunde genau richtig, hast du es geschafft."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":100,"cat":"raetsel","tier":1,"timer":20,"title":"Schläger und Ball","prompt":"Schläger und Ball kosten zusammen 1,10 €. Der Schläger kostet 1 € mehr als der Ball. Was kostet der Ball?","rule":"Antwort in 20 Sekunden.","goal":"5 Cent."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":101,"cat":"raetsel","tier":1,"timer":15,"title":"28 Tage","prompt":"Wie viele Monate im Jahr haben 28 Tage?","rule":"Eine Antwort, kein Nachdenken in Ruhe.","goal":"Alle zwölf."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":102,"cat":"raetsel","tier":2,"timer":30,"title":"Die Maschinen","prompt":"5 Maschinen brauchen 5 Minuten für 5 Teile. Wie lange brauchen 100 Maschinen für 100 Teile?","rule":"Antwort in 30 Sekunden.","goal":"5 Minuten."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":103,"cat":"raetsel","tier":2,"timer":30,"title":"Die Seerosen","prompt":"Seerosen verdoppeln jeden Tag ihre Fläche. Nach 48 Tagen ist der See voll. Wann war er halb voll?","rule":"Antwort in 30 Sekunden.","goal":"Am Tag 47."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":104,"cat":"raetsel","tier":1,"timer":20,"title":"Nasser beim Trocknen","prompt":"Was wird nasser, je mehr es trocknet?","rule":"Antwort in 20 Sekunden.","goal":"Ein Handtuch."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":105,"cat":"raetsel","tier":2,"timer":20,"title":"Kopfrechnen","prompt":"Rechne im Kopf: 17 mal 6, minus 37, geteilt durch 5.","rule":"Kein Handy, kein Zettel.","goal":"13."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":106,"cat":"raetsel","tier":2,"timer":20,"title":"Hauptstädte","prompt":"Nenne die Hauptstädte von Kanada, Australien und der Türkei.","rule":"Alle drei müssen stimmen.","goal":"Ottawa, Canberra, Ankara."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":"begriff","spin":false,"id":107,"cat":"show","tier":1,"timer":30,"title":"Pantomime","prompt":"Stell den Begriff unten stumm dar. Die Runde rät.","rule":"Keine Geräusche, nicht auf Dinge zeigen.","goal":"Erraten in 30 Sekunden: geschafft."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":"begriff","spin":false,"id":108,"cat":"show","tier":2,"timer":30,"title":"Umschreiben","prompt":"Erklär den Begriff unten, ohne ihn oder Teile davon zu sagen.","rule":"Keine Gesten, nur Worte.","goal":"Erraten in 30 Sekunden: geschafft."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":"begriff","spin":false,"id":109,"cat":"show","tier":2,"timer":20,"title":"Teleshopping","prompt":"Verkauf den Begriff unten 20 Sekunden lang wie im Teleshopping.","rule":"Mit Preis und einem unschlagbaren Angebot.","goal":"Die Jury entscheidet."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":110,"cat":"chaos","tier":4,"timer":30,"title":"Alle gegen dich","prompt":"Die Runde stellt dir 30 Sekunden lang schnelle Wissensfragen. Du brauchst fünf richtige Antworten.","rule":"Eine Frage nach der anderen, kein Grübeln.","goal":"Fünf richtige Antworten: geschafft."},
+        {"status":"confirmed","mode":"both","tags":[],"requiresLongBall":false,"enabled":true,"content":null,"spin":false,"id":111,"cat":"chaos","tier":4,"timer":15,"title":"Doppelte Wette","prompt":"Sag voraus, wie viele Personen am Tisch gerade ihr Handy in der Hand haben. Alle zeigen ehrlich auf.","rule":"Erst tippen, dann zeigen.","goal":"Genau richtig: geschafft."}
       ];
 
-      /* ======================================================================
-         4. 24 PENALTIES (6 PER TIER)
-         ====================================================================== */
       const DEFAULT_PENALTIES = [
-        {"id": "p1_1", "tier": 1, "baseSips": 1, "title": "Pressefoto", "drink": "{s}, wenn du möchtest.", "clean": "Halte drei Sekunden lang eine übertriebene Siegerpose."},
-        {"id": "p1_2", "tier": 1, "baseSips": 1, "title": "Neuer Titel", "drink": "{s}, wenn du möchtest.", "clean": "Gib deiner letzten Aktion einen Filmtitel."},
-        {"id": "p1_3", "tier": 1, "baseSips": 1, "title": "Kleiner Applaus", "drink": "{s}, wenn du möchtest.", "clean": "Applaudiere deinem Pech wie bei einer Preisverleihung."},
-        {"id": "p1_4", "tier": 1, "baseSips": 1, "title": "Wetterbericht", "drink": "{s}, wenn du möchtest.", "clean": "Beschreibe dein Ergebnis als Wettervorhersage in einem Satz."},
-        {"id": "p1_5", "tier": 1, "baseSips": 1, "title": "Tischkompliment", "drink": "{s}, wenn du möchtest.", "clean": "Mach der Person links von dir ein konkretes Kompliment."},
-        {"id": "p1_6", "tier": 1, "baseSips": 1, "title": "Dramatische Pause", "drink": "{s}, wenn du möchtest.", "clean": "Lege eine Hand aufs Herz und sage: „Das Rad hat gesprochen.“"},
-        {"id": "p2_1", "tier": 2, "baseSips": 1, "title": "Eilmeldung", "drink": "{s}, wenn du möchtest.", "clean": "Berichte in zehn Sekunden wie im Radio über dein Ergebnis."},
-        {"id": "p2_2", "tier": 2, "baseSips": 1, "title": "Werbejingle", "drink": "{s}, wenn du möchtest.", "clean": "Erfinde einen kurzen Werbespruch für einen Gegenstand auf dem Tisch."},
-        {"id": "p2_3", "tier": 2, "baseSips": 1, "title": "Kommentarspur", "drink": "{s}, wenn du möchtest.", "clean": "Kommentiere den nächsten Dreh wie bei einer Sportübertragung."},
-        {"id": "p2_4", "tier": 2, "baseSips": 1, "title": "Museumsschild", "drink": "{s}, wenn du möchtest.", "clean": "Erfinde Titel und Baujahr für einen Alltagsgegenstand am Tisch."},
-        {"id": "p2_5", "tier": 2, "baseSips": 1, "title": "Offizieller Empfang", "drink": "{s}, wenn du möchtest.", "clean": "Kündige die nächste Person mit einem übertriebenen Ehrentitel an."},
-        {"id": "p2_6", "tier": 2, "baseSips": 1, "title": "Satzende", "drink": "{s}, wenn du möchtest.", "clean": "Dein nächster Satz endet mit „… und so steht es im Protokoll.“"},
-        {"id": "p3_1", "tier": 3, "baseSips": 2, "title": "Königliche Rede", "drink": "{s}, wenn du möchtest.", "clean": "Halte 15 Sekunden lang eine Dankesrede an das Roulette."},
-        {"id": "p3_2", "tier": 3, "baseSips": 2, "title": "Zeitlupe", "drink": "{s}, wenn du möchtest.", "clean": "Spiele deine Reaktion auf die letzte Niederlage in Zeitlupe nach."},
-        {"id": "p3_3", "tier": 3, "baseSips": 2, "title": "Unerwartetes Casting", "drink": "{s}, wenn du möchtest.", "clean": "Erfinde und spiele kurz eine Nebenrolle im Film über diesen Abend."},
-        {"id": "p3_4", "tier": 3, "baseSips": 2, "title": "Tonstudio", "drink": "{s}, wenn du möchtest.", "clean": "Mach drei Geräusche. Die Runde soll erraten, was du darstellst."},
-        {"id": "p3_5", "tier": 3, "baseSips": 2, "title": "Mini-Pantomime", "drink": "{s}, wenn du möchtest.", "clean": "Stell einen Beruf zehn Sekunden lang stumm dar."},
-        {"id": "p3_6", "tier": 3, "baseSips": 2, "title": "Sportinterview", "drink": "{s}, wenn du möchtest.", "clean": "Beantworte zwei harmlose Fragen der Runde wie nach einem knapp verlorenen Finale."},
-        {"id": "p4_1", "tier": 4, "baseSips": 2, "title": "Das Urteil des Rads", "drink": "{s}, wenn du möchtest.", "clean": "Sprich einen feierlichen Dreizeiler über das Roulette. Reime sind freiwillig."},
-        {"id": "p4_2", "tier": 4, "baseSips": 2, "title": "Küchenpressekonferenz", "drink": "{s}, wenn du möchtest.", "clean": "Verteidige 20 Sekunden lang, warum Müsli deiner Meinung nach Suppe ist."},
-        {"id": "p4_3", "tier": 4, "baseSips": 2, "title": "Ein Wort zu viel", "drink": "{s}, wenn du möchtest.", "clean": "Erfinde einen Satz mit „Tisch“, „Mond“ und „Quittung“. Sag ihn wie einen Filmtrailer."},
-        {"id": "p4_4", "tier": 4, "baseSips": 2, "title": "Die große Ansage", "drink": "{s}, wenn du möchtest.", "clean": "Beschreibe die nächste Person und ihren Zug wie einen Boxkampf."},
-        {"id": "p4_5", "tier": 4, "baseSips": 2, "title": "Die Legende", "drink": "{s}, wenn du möchtest.", "clean": "Erzähle in 20 Sekunden eine absurde Herkunftsgeschichte für das Roulette."},
-        {"id": "p4_6", "tier": 4, "baseSips": 2, "title": "Synchronchaos", "drink": "{s}, wenn du möchtest.", "clean": "Vertone zehn Sekunden lang die stumme Siegespose einer freiwilligen Person."}
+        {"id":"p1_1","tier":1,"kind":"sofort","baseSips":1,"title":"Platzwechsel","drink":"Trink {s}.","clean":"Tausch den Platz mit der Person rechts von dir und mach ihre Sitzhaltung nach."},
+        {"id":"p1_2","tier":1,"kind":"dauer","baseSips":1,"title":"Mit Verlaub","drink":"Trink {s}.","clean":"Bis zu deinem nächsten Zug beginnst du jeden Satz mit „Mit Verlaub“."},
+        {"id":"p1_3","tier":1,"kind":"sofort","baseSips":1,"title":"Sportreporter","drink":"Trink {s}.","clean":"Kommentiere den nächsten Dreh wie das Finale einer Weltmeisterschaft."},
+        {"id":"p1_4","tier":1,"kind":"dauer","baseSips":1,"title":"Applausmaschine","drink":"Trink {s}.","clean":"Bis zu deinem nächsten Zug klatschst du bei jedem Erfolg der anderen stehend."},
+        {"id":"p1_5","tier":1,"kind":"sofort","baseSips":1,"title":"Spitzname","drink":"Trink {s}.","clean":"Die Runde gibt dir einen Spitznamen. Er gilt bis zum Spielende."},
+        {"id":"p1_6","tier":1,"kind":"dauer","baseSips":1,"title":"Kellner","drink":"Trink {s}.","clean":"Bis zu deinem nächsten Zug holst du jedem, der fragt, Getränke oder Snacks."},
+        {"id":"p1_7","tier":1,"kind":"sofort","baseSips":1,"title":"Siegerpose","drink":"Trink {s}.","clean":"Halte zehn Sekunden eine Siegerpose. Die Runde macht ein Foto."},
+        {"id":"p1_8","tier":1,"kind":"chip","chip":"toBank1","baseSips":1,"title":"Hausvorteil","drink":"Trink {s}.","clean":"Leg 1 Chip in die Bank."},
+        {"id":"p2_1","tier":2,"kind":"dauer","baseSips":1,"title":"Flüstermodus","drink":"Trink {s}.","clean":"Bis zu deinem nächsten Zug darfst du nur flüstern."},
+        {"id":"p2_2","tier":2,"kind":"dauer","baseSips":1,"title":"Keine Namen","drink":"Trink {s}.","clean":"Bis zu deinem nächsten Zug sagst du keine Namen. Wer dich erwischt, bekommt 1 Chip von dir."},
+        {"id":"p2_3","tier":2,"kind":"chip","chip":"giveLowest","baseSips":1,"title":"Robin Hood","drink":"Trink {s}.","clean":"Gib 1 Chip an die Person mit den wenigsten Chips."},
+        {"id":"p2_4","tier":2,"kind":"sofort","baseSips":1,"title":"Karaoke","drink":"Trink {s}.","clean":"Sing zehn Sekunden den Refrain eines Lieds, das die Runde aussucht."},
+        {"id":"p2_5","tier":2,"kind":"dauer","baseSips":1,"title":"Akzent","drink":"Trink {s}.","clean":"Sprich bis zu deinem nächsten Zug mit einem Akzent, den die Runde wählt."},
+        {"id":"p2_6","tier":2,"kind":"dauer","baseSips":1,"title":"Tierlaut","drink":"Trink {s}.","clean":"Bis zu deinem nächsten Zug machst du bei jedem Erfolg der anderen ein Tiergeräusch nach Wahl der Runde."},
+        {"id":"p2_7","tier":2,"kind":"dauer","baseSips":1,"title":"Handy weg","drink":"Trink {s}.","clean":"Dein Handy liegt bis zu deinem nächsten Zug mit dem Display nach unten in der Tischmitte."},
+        {"id":"p2_8","tier":2,"kind":"sofort","baseSips":1,"title":"Dankesrede","drink":"Trink {s}.","clean":"Halte 20 Sekunden eine tränenreiche Dankesrede an das Roulette."},
+        {"id":"p3_1","tier":3,"kind":"dauer","baseSips":2,"title":"Eure Hoheit","drink":"Trink {s}.","clean":"Bis zu deinem nächsten Zug sprichst du alle mit „Eure Hoheit“ an. Jeder Fehler kostet 1 Chip an die Bank."},
+        {"id":"p3_2","tier":3,"kind":"chip","chip":"giveTwoLowest","baseSips":2,"title":"Spendengala","drink":"Trink {s}.","clean":"Gib je 1 Chip an die zwei Personen mit den wenigsten Chips."},
+        {"id":"p3_3","tier":3,"kind":"dauer","baseSips":2,"title":"Schwache Hand","drink":"Trink {s}.","clean":"Bis zu deinem nächsten Zug benutzt du nur deine schwache Hand, auch beim Trinken und Tippen."},
+        {"id":"p3_4","tier":3,"kind":"sofort","baseSips":2,"title":"Pressekonferenz","drink":"Trink {s}.","clean":"Beantworte drei Fragen der Runde wie ein Trainer nach einer 0:7-Niederlage."},
+        {"id":"p3_5","tier":3,"kind":"sofort","baseSips":2,"title":"Werbepause","drink":"Trink {s}.","clean":"Mach 20 Sekunden Werbung für die Person rechts von dir, als wäre sie ein Luxusprodukt."},
+        {"id":"p3_6","tier":3,"kind":"sofort","baseSips":2,"title":"Kniebeugen","drink":"Trink {s}.","clean":"Mach 15 Kniebeugen. Die Runde zählt laut mit."},
+        {"id":"p3_7","tier":3,"kind":"sofort","baseSips":2,"party":true,"title":"Letzte Nachricht","drink":"Trink {s}.","clean":"Lies deine zuletzt gesendete Nachricht laut vor, ohne Kontext."},
+        {"id":"p3_8","tier":3,"kind":"dauer","baseSips":2,"title":"Echo","drink":"Trink {s}.","clean":"Bis zu deinem nächsten Zug wiederholst du das letzte Wort jedes deiner Sätze."},
+        {"id":"p4_1","tier":4,"kind":"chip","chip":"richestTakes","baseSips":3,"title":"Der Hai","drink":"Trink {s}.","clean":"Die Person mit den meisten Chips nimmt sich 1 Chip von dir. Danach darf sie dir eine Frage stellen, die du ehrlich beantwortest."},
+        {"id":"p4_2","tier":4,"kind":"chip","chip":"toBank2","baseSips":3,"title":"Die Bank gewinnt","drink":"Trink {s}.","clean":"Leg 2 Chips in die Bank."},
+        {"id":"p4_3","tier":4,"kind":"dauer","baseSips":3,"title":"Spiegelbild","drink":"Trink {s}.","clean":"Bis zu deinem nächsten Zug machst du jede Geste der Person gegenüber nach."},
+        {"id":"p4_4","tier":4,"kind":"sofort","baseSips":3,"title":"Urteil der Runde","drink":"Trink {s}.","clean":"Die Runde denkt sich eine harmlose Strafe aus, die höchstens 30 Sekunden dauert. Die Mehrheit entscheidet."},
+        {"id":"p4_5","tier":4,"kind":"sofort","baseSips":3,"party":true,"title":"Ständchen","drink":"Trink {s}.","clean":"Ruf eine Person aus deinen Favoriten an und sing ihr zehn Sekunden „Happy Birthday“."},
+        {"id":"p4_6","tier":4,"kind":"dauer","baseSips":3,"title":"Roboter","drink":"Trink {s}.","clean":"Bis zu deinem nächsten Zug sprichst und bewegst du dich wie ein Roboter."},
+        {"id":"p4_7","tier":4,"kind":"sofort","baseSips":3,"party":true,"title":"Profilbild","drink":"Trink {s}.","clean":"Die Runde sucht aus deiner Galerie ein harmloses Foto aus. Es ist eine Stunde lang dein Profilbild."},
+        {"id":"p4_8","tier":4,"kind":"sofort","baseSips":3,"title":"Showdown","drink":"Trink {s}.","clean":"Ein Duell Stein, Schere, Papier gegen die Spielleitung. Verlierst du, kommt sofort eine zweite Strafe."}
       ];
+
+      const RULES_HTML =
+        '<div class="rules">' +
+        '<h3>Ziel</h3><p>Wer am Ende die meisten Punkte hat, gewinnt. Jeder Chip zählt am Schluss einen Punkt.</p>' +
+        '<h3>Chips</h3><p>Im Spiel sind immer 18 Chips. Zum Start bekommt bei 3 Personen jede 5 Chips, bei 4 Personen je 4, bei 5 Personen je 3. Der Rest liegt in der Bank. Die App sagt nach jeder Aktion, wohin die Chips wandern. Ist die Bank leer, gibt es Punkte statt Chips. Wer pleite ist, bekommt zu Beginn jeder neuen Runde einen Rettungschip aus der Bank.</p>' +
+        '<h3>Ein Zug</h3><ol>' +
+        '<li><strong>Einsätze:</strong> Vor dem Dreh darf jede Person 1 Chip auf eine Zahl oder auf Gerade/Ungerade legen. Zahl getroffen: Chip zurück und 4 dazu. Gerade/Ungerade richtig: Chip zurück und 1 dazu. Daneben: Chip geht an die Bank.</li>' +
+        '<li><strong>Drehen:</strong> Das Feld bestimmt die Kategorie der Aufgabe.</li>' +
+        '<li><strong>Einsatz auf dich:</strong> Wer dran ist, sieht die Aufgabe und darf 0 bis 2 Chips auf sich setzen. Geschafft: doppelt zurück. Gescheitert: an die Bank.</li>' +
+        '<li><strong>Joker:</strong> Gefällt dir die Aufgabe nicht, ziehst du für 1 Chip eine andere.</li>' +
+        '<li><strong>Wertung:</strong> Story und Rätsel 2 Punkte, Show 3, ab Runde 3 einen mehr. Duell: Sieger 3 Punkte und 1 Chip. Chaos: 5 Punkte und 2 Chips, gescheitert minus 1 Punkt.</li>' +
+        '</ol>' +
+        '<h3>Strafen</h3><p>Wer scheitert oder verweigert, bekommt eine Strafe. Im Party-Modus kann, wer trinkt, die leichtere Drink-Variante nehmen. Wer nicht trinkt, macht die Aufgabe, die etwas fieser ist. Dauerstrafen gelten bis zum eigenen nächsten Zug und stehen so lange in der App. Für 2 Chips kannst du dich freikaufen.</p>' +
+        '<h3>Finale</h3><p>Nach Runde 3 setzt jede Person 1, 3 oder 5 Punkte auf die Finalaufgabe.</p>' +
+        '</div>';
 
       const FINALE_TASKS = [
         { id: 'f_raetsel', cat: 'raetsel', title: 'Schätzduell: Bodensee-Länge',
@@ -1276,14 +1183,21 @@
       }));
 
       function loadTasks() {
-        if (!Array.isArray(saved?.tasks) || !saved.tasks.length) return DEFAULT_TASKS.slice();
+        const defaults = DEFAULT_TASKS.map(t => Object.assign({}, t, { tags: (t.tags || []).slice() }));
+        if (!Array.isArray(saved?.tasks) || !saved.tasks.length) return defaults;
         const library = saved.tasks.map(normalizeTask).filter(Boolean);
-        if (saved.contentVersion === 2) return library.length ? library : DEFAULT_TASKS.slice();
-        let nextId = Math.max(...DEFAULT_TASKS.map(t => t.id), ...library.map(t => t.id));
-        const newTasks = DEFAULT_TASKS.filter(t => t.id >= 61);
-        const reserved = new Set(newTasks.map(t => t.id));
-        library.forEach(t => { if (reserved.has(t.id)) t.id = ++nextId; });
-        return library.concat(newTasks);
+        if (saved.contentVersion === 3) return library.length ? library : defaults;
+        // Update auf Version 3: Standardaufgaben neu laden, An/Aus-Schalter und eigene Aufgaben behalten
+        const savedById = new Map(library.map(t => [t.id, t]));
+        const merged = defaults.map(d => {
+          const old = savedById.get(d.id);
+          return old ? Object.assign(d, { enabled: old.enabled !== false }) : d;
+        });
+        const defaultIds = new Set(defaults.map(d => d.id));
+        let nextId = Math.max(...defaults.map(t => t.id), 1000);
+        library.filter(t => !defaultIds.has(t.id) && t.id > 80).forEach(t => merged.push(t));
+        library.filter(t => !defaultIds.has(t.id) && t.id <= 80).forEach(t => { t.id = ++nextId; merged.push(t); });
+        return merged;
       }
 
       const state = {
@@ -1296,7 +1210,9 @@
           autoOpenTask: saved && saved.settings && typeof saved.settings.autoOpenTask === 'boolean' ? saved.settings.autoOpenTask : true,
           wheelMode: savedSettings.wheelMode === 'table' ? 'table' : 'digital',
           allowLongBall: !!savedSettings.allowLongBall,
-          sound: saved && saved.settings && typeof saved.settings.sound === 'boolean' ? saved.settings.sound : true
+          sound: saved && saved.settings && typeof saved.settings.sound === 'boolean' ? saved.settings.sound : true,
+          bets: typeof savedSettings.bets === 'boolean' ? savedSettings.bets : true,
+          buyout: typeof savedSettings.buyout === 'boolean' ? savedSettings.buyout : true
         },
         tasks: loadTasks(),
         customPenalties: (saved && Array.isArray(saved.customPenalties)) ? saved.customPenalties : [],
@@ -1319,6 +1235,10 @@
 
         landedField: null,
         currentTask: null,
+        bets: {},
+        betLines: [],
+        stake: 0,
+        contentValue: '',
         previewPenalty: null,
         duelOpponentId: null,
         duelRolling: false,
@@ -1370,7 +1290,7 @@
       function persist() {
         try {
           SafeStorage.set(STORAGE_KEY, JSON.stringify({
-            contentVersion: 2,
+            contentVersion: 3,
             settings: state.settings,
             tasks: state.tasks,
             customPenalties: state.customPenalties,
@@ -1408,6 +1328,64 @@
       function getGM() { return state.players.find(p => p.id === state.gmId) || state.players[0]; }
       function getOpponent() { return state.players.find(p => p.id === state.duelOpponentId) || null; }
 
+      /* Chips: alles bleibt bei 18 Stück. Reicht die Bank nicht, gibt es den Rest als Punkte. */
+      function payFromBank(player, n) {
+        const take = Math.min(n, state.bankChips);
+        state.bankChips -= take;
+        player.chips += take;
+        const rest = n - take;
+        if (rest > 0) player.score += rest;
+        return take === n ? '+' + n + ' Chip' + (n === 1 ? '' : 's') : (take ? '+' + take + ' Chip' + (take === 1 ? '' : 's') + ', ' : '') + '+' + rest + ' Pkt. (Bank leer)';
+      }
+      function payToBank(player, n) {
+        const take = Math.min(n, player.chips);
+        player.chips -= take;
+        state.bankChips += take;
+        return take;
+      }
+      function transferChips(from, to, n) {
+        const take = Math.min(n, from.chips);
+        from.chips -= take;
+        to.chips += take;
+        return take;
+      }
+      function pickContent(kind, exclude) {
+        const pool = (CONTENT_POOLS[kind] || []).filter(v => v !== exclude);
+        return pool.length ? pool[Math.floor(Math.random() * pool.length)] : '';
+      }
+      function betLabel(b) {
+        if (!b) return '';
+        return b.type === 'num' ? 'Zahl ' + b.val : (b.val === 'even' ? 'Gerade' : 'Ungerade');
+      }
+      function settleBets(field) {
+        const lines = [];
+        state.players.forEach(p => {
+          const b = state.bets[p.id];
+          if (!b) return;
+          const hit = b.type === 'num' ? b.val === field.num : ((field.num % 2 === 0) === (b.val === 'even'));
+          if (hit) {
+            p.chips += 1; // Einsatz zurück
+            lines.push({ ok: true, text: p.name + ' trifft ' + betLabel(b) + ': Einsatz zurück, ' + payFromBank(p, b.type === 'num' ? 4 : 1) });
+          } else {
+            state.bankChips += 1;
+            lines.push({ ok: false, text: p.name + ' verliert (' + betLabel(b) + '): Chip an die Bank' });
+          }
+        });
+        state.bets = {};
+        state.betLines = lines;
+        if (lines.some(l => l.ok)) Sound.chime();
+      }
+      function cancelBets() {
+        state.players.forEach(p => { if (state.bets[p.id]) p.chips += 1; });
+        state.bets = {};
+      }
+      function cursesHtml() {
+        const cursed = state.players.filter(p => p.curse);
+        if (!cursed.length) return '';
+        return '<div class="curse-box"><div class="block-label">Laufende Strafen</div>' + cursed.map(p =>
+          '<div class="curse-line"><span class="dot" style="background:' + p.color + ';"></span><span><strong>' + esc(p.name) + '</strong> · ' + esc(p.curse.title) + ': ' + esc(p.curse.text) + '</span></div>').join('') + '</div>';
+      }
+
       function normalizeTask(t) {
         if (!t || !Object.hasOwn(CATEGORIES, t.cat)) return null;
         const id = Number(t.id);
@@ -1427,6 +1405,8 @@
           enabled: t.enabled !== false,
           requiresLongBall: !!t.requiresLongBall || timer === 'ball',
           timer: t.cat !== 'duell' && ['blind10', 'reaction'].includes(timer) ? null : timer,
+          content: Object.hasOwn(CONTENT_POOLS, t.content) ? t.content : null,
+          spin: !!t.spin,
           rule: typeof t.rule === 'string' ? t.rule : 'Nach Absprache spielen.',
           goal: typeof t.goal === 'string' ? t.goal : 'Nach Absprache bewerten.'
         };
@@ -1487,7 +1467,8 @@
 
       function drawPenalty(tier, excludeId) {
         const safeTier = [1, 2, 3, 4].indexOf(tier) !== -1 ? tier : 2;
-        let pool = getAllPenalties().filter(p => p.tier === safeTier);
+        const party = state.settings.mode === 'party';
+        let pool = getAllPenalties().filter(p => p.tier === safeTier && (party || !p.party));
         if (!pool.length) pool = getAllPenalties();
         if (excludeId && pool.length > 1) pool = pool.filter(p => p.id !== excludeId);
         let unused = pool.filter(p => state.usedPenaltyIds.indexOf(p.id) === -1);
@@ -1894,7 +1875,8 @@
             color: p.color,
             drinks: !!p.drinks,
             score: 0,
-            chips: 2,
+            chips: 0,
+            curse: null,
             passesLeft: state.settings.passPerPlayer,
             penalties: 0,
             wins: 0,
@@ -1902,7 +1884,12 @@
           };
         });
         state.gmId = state.players.some(p => p.id === state.setupGmId) ? state.setupGmId : state.players[0].id;
-        state.bankChips = Math.max(0, CHIP_POOL_TOTAL - state.players.length * 2);
+        const perPlayer = Math.floor((CHIP_POOL_TOTAL - 2) / state.players.length);
+        state.players.forEach(p => { p.chips = perPlayer; });
+        state.bankChips = CHIP_POOL_TOTAL - perPlayer * state.players.length;
+        state.bets = {};
+        state.betLines = [];
+        toast('Jede Person bekommt ' + perPlayer + ' Chips, ' + state.bankChips + ' gehen in die Bank.');
         state.round = 1;
         state.turnIndex = 0;
         state.usedTaskIds = [];
@@ -1941,6 +1928,8 @@
         state.duelOpponentId = null;
         state.duelDisplayName = '';
         state.expertTopic = task.id === 27 ? randomExpertTopic() : '';
+        state.contentValue = task.content ? pickContent(task.content) : '';
+        state.stake = 0;
 
         const tier = f.cat === 'chaos' ? 4 : Math.max(task.tier, Math.min(3, state.round));
         state.previewPenalty = drawPenalty(tier);
@@ -2015,12 +2004,24 @@
         state.currentTask = null;
         state.previewPenalty = null;
         state.duelOpponentId = null;
+        state.betLines = [];
+        state.stake = 0;
         state.turnIndex += 1;
         if (state.turnIndex >= state.players.length) {
           state.turnIndex = 0;
           state.round += 1;
+          // Rettungschip: wer pleite ist, bekommt zu Rundenbeginn 1 Chip aus der Bank
+          if (state.round <= state.settings.totalRounds) {
+            const broke = state.players.filter(p => p.chips === 0);
+            broke.forEach(p => { if (state.bankChips > 0) { state.bankChips -= 1; p.chips += 1; } });
+            if (broke.length) toast('Neue Runde: Rettungschip für ' + broke.map(p => p.name).join(', '));
+          }
         }
         delete state.accomplices[getActive().id];
+        if (getActive().curse) {
+          toast('Strafe „' + getActive().curse.title + '“ von ' + getActive().name + ' ist vorbei.');
+          getActive().curse = null;
+        }
         if (state.round > state.settings.totalRounds) {
           if (state.settings.totalRounds === 3) startFinale();
           else {
@@ -2064,14 +2065,22 @@
         const isT3 = state.round >= 3 || t.tier >= 3;
         const tier = catId === 'chaos' ? 4 : Math.max(t.tier, Math.min(3, state.round));
 
+        if (t.id === 90 && outcome === 'win' && !state.chaosLoserId) { toast('Erst die Person wählen.'); return; }
+        if (state.stake > 0 && NO_STAKE.indexOf(t.id) === -1) {
+          const won = outcome === 'win' || outcome === 'winA';
+          const st = Math.min(state.stake, act.chips);
+          if (won) toast('Einsatz ' + st + ': ' + act.name + ' ' + payFromBank(act, st));
+          else { payToBank(act, st); toast('Einsatz ' + st + ' Chip' + (st === 1 ? '' : 's') + ' an die Bank'); }
+          state.stake = 0;
+        }
+
         if (catId === 'duell') {
           const opp = getOpponent();
           if (outcome === 'winA') {
             awardPoints(act, 3);
             act.wins += 1;
             act.duelWins += 1;
-            if (state.bankChips > 0) { state.bankChips -= 1; act.chips += 1; toast(act.name + ' +3 Pkt. · +1 Chip'); }
-            else toast(act.name + ' +3 Pkt.');
+            toast(act.name + ' +3 Pkt. · ' + payFromBank(act, 1));
             Sound.chime();
             if (opp) queuePenalties([{ player: opp, tier: tier, pointLoss: 0 }]);
             else nextTurn();
@@ -2080,8 +2089,7 @@
               awardPoints(opp, 2);
               opp.wins += 1;
               opp.duelWins += 1;
-              if (state.bankChips > 0) { state.bankChips -= 1; opp.chips += 1; toast(opp.name + ' +2 Pkt. · +1 Chip'); }
-              else toast(opp.name + ' +2 Pkt.');
+              toast(opp.name + ' +2 Pkt. · ' + payFromBank(opp, 1));
             }
             Sound.chime();
             queuePenalties([{ player: act, tier: tier, pointLoss: 0 }]);
@@ -2093,11 +2101,17 @@
           if (outcome === 'win') {
             awardPoints(act, 5);
             act.wins += 1;
-            const take = Math.min(t.id === 32 && state.parityStake ? 3 : 2, state.bankChips);
-            state.bankChips -= take;
-            act.chips += take;
+            if (t.id === 90) {
+              const victim = state.players.find(p => p.id === state.chaosLoserId);
+              const got = victim ? transferChips(victim, act, 2) : 0;
+              Sound.chime();
+              toast(act.name + ' +5 Pkt. · ' + got + ' Chip' + (got === 1 ? '' : 's') + ' von ' + (victim ? victim.name : '?'));
+              nextTurn();
+              return;
+            }
+            const msg = payFromBank(act, t.id === 32 && state.parityStake ? 3 : 2);
             Sound.chime();
-            toast(act.name + ' +5 Pkt.' + (take ? ' · +' + take + ' Chips' : ''));
+            toast(act.name + ' +5 Pkt. · ' + msg);
             nextTurn();
           } else {
             Sound.penalty();
@@ -2133,6 +2147,7 @@
          ====================================================================== */
       function renderGame() {
         unmountWheel('game-wheel');
+        unmountWheel('task-wheel');
         const act = getActive();
         const roundLbl = state.round === 1 ? 'R1 · Leicht' : (state.round === 2 ? 'R2 · Mittel' : 'R3 · Schwer');
         document.getElementById('hdr-status').textContent = roundLbl;
@@ -2153,12 +2168,28 @@
               (eligible ? (lf.num % 2 === 0 ? 'Gerade' : 'Ungerade') + ' · ' + (lf.num <= 6 ? '1–6' : '7–12') : 'Keine aktive Aufgabe für dieses Feld') +
               '</div></div><button id="btn-open-landed" class="btn-primary" style="width:auto;min-height:42px;" type="button">' + (eligible ? 'Aufgabe öffnen' : 'Noch mal drehen') + '</button></div>'
             : '';
+          const betsHtml = (!lf && state.settings.bets)
+            ? '<div class="card col bet-card"><div class="between"><div class="section-label" style="margin:0;">Einsätze vor dem Dreh</div><span style="font-size:11.5px;color:var(--muted);">freiwillig · je 1 Chip</span></div>' +
+              '<div class="bet-grid">' + state.players.map(p => {
+                const b = state.bets[p.id];
+                return '<button class="bet-chip ' + (b ? 'placed' : '') + '" data-bet="' + p.id + '" type="button"' + (!b && p.chips < 1 ? ' disabled' : '') + '>' +
+                  '<span class="row" style="gap:5px;"><span class="dot" style="background:' + p.color + ';width:7px;height:7px;"></span>' + esc(p.name) + '</span>' +
+                  '<span class="bet-val">' + (b ? betLabel(b) : (p.chips ? 'setzen' : 'keine Chips')) + '</span></button>';
+              }).join('') + '</div>' +
+              '<div style="font-size:11.5px;color:var(--muted);">Zahl getroffen: Einsatz zurück + 4 Chips. Gerade/Ungerade: + 1 Chip. Sonst geht der Chip an die Bank.</div></div>'
+            : '';
           container.innerHTML = strip +
-            '<div class="view-intro"><h1 class="turn-name">' + esc(act.name) + ' ist dran</h1><p>Spielleitung ' + esc(getGM().name) + ' · Bank ' + state.bankChips + '/' + CHIP_POOL_TOTAL + '</p></div>' +
+            '<div class="view-intro"><h1 class="turn-name">' + esc(act.name) + ' ist dran</h1><p>Spielleitung ' + esc(getGM().name) + ' · Bank ' + state.bankChips + ' Chips</p></div>' +
+            cursesHtml() + betsHtml + betLinesHtml() +
             (state.settings.wheelMode === 'table' ? landed : '') +
             wheelControls('game-wheel', lf?.num, lf ? landed : '<button data-spin id="btn-spin-wheel" class="btn-primary" type="button">Drehen</button>');
 
+          container.querySelectorAll('button[data-bet]').forEach(btn => {
+            btn.onclick = () => openBetSheet(btn.dataset.bet);
+          });
+
           bindWheelControls(container, 'game-wheel', (f, manual) => {
+            settleBets(f);
             if (manual) { openTaskForField(f.num); return; }
             state.landedField = f;
             renderGame();
@@ -2175,7 +2206,7 @@
             else { state.landedField = null; renderGame(); }
           };
         } else {
-          container.innerHTML = strip + buildTaskCardHtml();
+          container.innerHTML = strip + betLinesHtml() + buildTaskCardHtml() + cursesHtml();
           bindTaskCardEvents();
         }
 
@@ -2183,6 +2214,38 @@
           b.onclick = function () { openOverlay('players'); };
         });
       }
+
+      function betLinesHtml() {
+        if (!state.betLines.length) return '';
+        return '<div class="ledger"><div class="block-label">Wetten ausgewertet</div>' + state.betLines.map(l =>
+          '<div class="ledger-line ' + (l.ok ? 'ok' : '') + '">' + esc(l.text) + '</div>').join('') + '</div>';
+      }
+
+      function openBetSheet(pid) {
+        const p = state.players.find(x => x.id === pid);
+        if (!p) return;
+        const cur = state.bets[pid];
+        const root = document.getElementById('modal-root');
+        const opt = (key, label, wide) => '<button class="field-btn ' + (wide ? 'wide ' : '') + (cur && (cur.type === 'num' ? 'n' + cur.val : cur.val) === key ? 'selected' : '') + '" data-pick="' + key + '" type="button">' + label + '</button>';
+        root.innerHTML = '<div class="backdrop center" id="bet-bg"><div class="sheet modal">' +
+          '<div class="sheet-head"><span>' + esc(p.name) + ' setzt 1 Chip</span><button id="bet-close" class="icon-btn" aria-label="Schließen" type="button">✕</button></div>' +
+          '<div class="sheet-body"><div class="field-grid">' + WHEEL_LAYOUT.map(f => opt('n' + f.num, f.num)).join('') + '</div>' +
+          '<div class="grid-2">' + opt('even', 'Gerade', true) + opt('odd', 'Ungerade', true) + '</div>' +
+          (cur ? '<button class="btn-secondary" data-pick="none" type="button">Einsatz zurücknehmen</button>' : '') + '</div></div></div>';
+        const close = () => { root.innerHTML = ''; renderGame(); };
+        document.getElementById('bet-close').onclick = close;
+        document.getElementById('bet-bg').onclick = e => { if (e.target.id === 'bet-bg') close(); };
+        root.querySelectorAll('button[data-pick]').forEach(b => b.onclick = () => {
+          const k = b.dataset.pick;
+          if (k === 'none') { if (cur) { p.chips += 1; delete state.bets[pid]; } close(); return; }
+          if (!cur) { if (p.chips < 1) return; p.chips -= 1; }
+          state.bets[pid] = k[0] === 'n' ? { type: 'num', val: Number(k.slice(1)) } : { type: 'parity', val: k };
+          Sound.rattle();
+          close();
+        });
+      }
+
+      const NO_STAKE = [12, 22, 32, 39];
 
       function buildTaskCardHtml() {
         const act = getActive();
@@ -2227,9 +2290,9 @@
           const go = state.reactPhase === 'go';
           timerHtml = '<div class="col" style="gap:8px;">' +
             '<div class="reaction-arena">' +
-            '<button class="reaction-pad ' + (go ? 'go' : '') + '" data-react="a" type="button" ' + (state.reactPhase === 'idle' || state.reactPhase === 'done' ? 'disabled' : '') + '>' + esc(act.name) + (go ? ' — TIPPEN!' : '') + '</button>' +
+            '<button class="reaction-pad ' + (go ? 'go' : '') + '" data-react="a" type="button" ' + (state.reactPhase === 'idle' || state.reactPhase === 'done' ? 'disabled' : '') + '>' + esc(act.name) + (go ? ': TIPPEN!' : '') + '</button>' +
             '<div class="reaction-divider"></div>' +
-            '<button class="reaction-pad ' + (go ? 'go' : '') + '" data-react="b" type="button" ' + (state.reactPhase === 'idle' || state.reactPhase === 'done' ? 'disabled' : '') + '>' + esc(opp ? opp.name : 'Gegner') + (go ? ' — TIPPEN!' : '') + '</button>' +
+            '<button class="reaction-pad ' + (go ? 'go' : '') + '" data-react="b" type="button" ' + (state.reactPhase === 'idle' || state.reactPhase === 'done' ? 'disabled' : '') + '>' + esc(opp ? opp.name : 'Gegner') + (go ? ': TIPPEN!' : '') + '</button>' +
             '</div>' +
             (state.reactMsg ? '<div style="text-align:center;font-size:13px;font-weight:600;color:var(--gold);">' + esc(state.reactMsg) + '</div>' : '') +
             '<button id="btn-react-start" class="btn-secondary" type="button">' + (state.reactPhase === 'idle' ? 'Reaktions-Duell starten' : 'Noch einmal starten') + '</button>' +
@@ -2275,19 +2338,23 @@
             '<button id="btn-res-wina" class="btn-ok" type="button">' + esc(act.name) + ' gewinnt (+3)</button>' +
             '<button id="btn-res-winb" class="btn-ok" type="button">' + esc(opp ? opp.name : 'Gegner') + ' gewinnt (+2)</button></div>';
         } else if (f.cat === 'chaos') {
-          outcomeHtml = ([31, 44].includes(t.id)
-            ? '<div class="col" style="gap:6px;">' + (t.id === 44 ? '<div class="seg seg-2"><button id="c44-single" class="' + (!state.chaosGroupMode ? 'active' : '') + '" type="button">Einzelstrafe</button><button id="c44-group" class="' + (state.chaosGroupMode ? 'active' : '') + '" type="button">Ganze Gruppe</button></div>' : '<div class="block-label">Wer war zuletzt?</div>') +
-              (!state.chaosGroupMode ? '<div class="filter-row">' + state.players.map(p => '<button class="chip ' + (state.chaosLoserId === p.id ? 'active' : '') + '" data-c44p="' + p.id + '" type="button">' + esc(p.name) + '</button>').join('') + '</div>' : '') + '</div>'
+          outcomeHtml = ([31, 44, 90].includes(t.id)
+            ? '<div class="col" style="gap:6px;">' + (t.id === 44 ? '<div class="seg seg-2"><button id="c44-single" class="' + (!state.chaosGroupMode ? 'active' : '') + '" type="button">Einzelstrafe</button><button id="c44-group" class="' + (state.chaosGroupMode ? 'active' : '') + '" type="button">Ganze Gruppe</button></div>' : '<div class="block-label">' + (t.id === 90 ? 'Gegen wen?' : 'Wer war zuletzt?') + '</div>') +
+              (!state.chaosGroupMode ? '<div class="filter-row">' + state.players.filter(p => t.id !== 90 || p !== act).map(p => '<button class="chip ' + (state.chaosLoserId === p.id ? 'active' : '') + '" data-c44p="' + p.id + '" type="button">' + esc(p.name) + '</button>').join('') + '</div>' : '') + '</div>'
             : '') +
             '<div class="grid-2"><button id="btn-res-win" class="btn-ok" type="button">Geschafft (+5)</button><button id="btn-res-fail" class="btn-fail" type="button">' +
             ([31, 44].includes(t.id) ? 'Strafe auslosen' : 'Gescheitert (−1)') + '</button></div>';
+        } else if (f.cat === 'story') {
+          outcomeHtml = '<div class="grid-2">' +
+            '<button id="btn-res-win" class="btn-ok" type="button">Erzählt (+' + (isT3 ? 3 : 2) + ')</button>' +
+            '<button id="btn-res-fail" class="btn-fail" type="button">Verweigert (Strafe)</button></div>';
         } else {
           outcomeHtml = '<div class="grid-2">' +
             '<button id="btn-res-win" class="btn-ok" type="button">Geschafft (+' + (isT3 ? 3 : 2) + ')</button>' +
             '<button id="btn-res-fail" class="btn-fail" type="button">Gescheitert</button></div>';
         }
 
-        const passLabel = act.passesLeft > 0 ? 'Pass nutzen (' + act.passesLeft + ')' : (t.id === 12 ? 'Aussetzen' : 'Ablehnen · Ersatz ziehen');
+        const passLabel = act.passesLeft > 0 ? 'Pass nutzen (' + act.passesLeft + ')' : (t.id === 12 ? 'Aussetzen' : 'Ablehnen (Strafe)');
         const canRedraw = state.tasks.some(other => other.id !== t.id && other.cat === t.cat && isTaskEligible(other));
 
         return '<div class="card col" style="gap:12px;">' +
@@ -2300,13 +2367,23 @@
             ? '<div class="duel-box" style="border-color:rgba(158,42,59,0.55);text-align:center;"><div class="block-label" style="margin-bottom:0;">Zufälliges Thema</div><div style="font-size:16px;font-weight:700;color:var(--gold);padding:3px 0;">' + esc(state.expertTopic) + '</div><button id="btn-new-topic" class="btn-link" style="padding:2px;min-height:24px;font-size:12px;" type="button">Neues Thema</button></div>'
             : '') +
           '<p class="task-prompt">' + esc(t.prompt) + '</p>' +
+          (t.content && state.contentValue
+            ? '<div class="duel-box content-box"><div class="block-label" style="margin-bottom:0;">' + esc(CONTENT_LABEL[t.content] || 'Inhalt') + '</div><div class="content-val">' + esc(state.contentValue) + '</div><button id="btn-new-content" class="btn-link" style="padding:2px;min-height:24px;font-size:12px;" type="button">Neu ziehen</button></div>'
+            : '') +
+          (t.spin && state.settings.wheelMode === 'digital'
+            ? '<div class="wheel-wrap" style="max-width:220px;"><canvas id="task-wheel" aria-hidden="true"></canvas></div><button data-taskspin class="btn-secondary" type="button">Für die Aufgabe drehen</button>'
+            : (t.spin ? '<div style="text-align:center;"><span class="mini-badge gold">Dreh am Tisch</span></div>' : '')) +
           '<details class="task-details"><summary>Regeln, Wertung und Einsatz</summary>' +
           '<p>' + esc(t.rule) + '</p><p>' + esc(t.goal) + '</p>' +
           (t.id === 12 ? '' : '<p><strong>Mögliche Strafe:</strong> ' + esc(prevPen.clean) + '</p>') + '</details>' +
           (timerHtml ? '<fieldset class="task-actions" ' + (state.duelRolling ? 'disabled' : '') + '>' + timerHtml + '</fieldset>' : '') +
+          (NO_STAKE.indexOf(t.id) === -1 && act.chips > 0
+            ? '<div class="stake-row"><div><div class="block-label" style="margin-bottom:1px;">Einsatz auf dich</div><div style="font-size:11.5px;color:var(--muted);">Geschafft: doppelt zurück. Gescheitert: an die Bank.</div></div><div class="seg seg-3" style="min-width:132px;">' +
+              [0, 1, 2].map(v => '<button data-stake="' + v + '" class="' + (state.stake === v ? 'active' : '') + '" type="button"' + (v > act.chips ? ' disabled' : '') + '>' + v + '</button>').join('') + '</div></div>'
+            : '') +
           '<fieldset class="task-actions" ' + (state.duelRolling ? 'disabled' : '') + '>' + outcomeHtml + '</fieldset>' +
           '<div class="row" style="justify-content:center;gap:10px;padding-top:2px;">' +
-          (canRedraw && !state.worstBuyDone && !state.parityPick ? '<button id="btn-skip" class="btn-link" type="button">Andere Aufgabe</button>' : '') +
+          (canRedraw && !state.worstBuyDone && !state.parityPick ? '<button id="btn-skip" class="btn-link" type="button"' + (act.chips < 1 ? ' disabled' : '') + '>Joker: andere Aufgabe (1 Chip)</button>' : '') +
           (!state.worstBuyDone && !state.parityPick && !state.duelRolling ? '<button id="btn-pass-refuse" class="btn-link" type="button">' + passLabel + '</button>' : '') +
           '</div></div>';
       }
@@ -2335,6 +2412,16 @@
         });
         if (g('btn-duel-reroll')) g('btn-duel-reroll').onclick = function () { runDuelSlot(true); };
         if (g('btn-new-topic')) g('btn-new-topic').onclick = function () { state.expertTopic = randomExpertTopic(state.expertTopic); renderGame(); };
+        if (g('btn-new-content')) g('btn-new-content').onclick = function () { state.contentValue = pickContent(state.currentTask.content, state.contentValue); renderGame(); };
+        game.querySelectorAll('button[data-stake]').forEach(b => b.onclick = () => { state.stake = Number(b.dataset.stake); renderGame(); });
+        const taskSpin = game.querySelector('[data-taskspin]');
+        if (taskSpin) {
+          const tw = mountWheel('task-wheel', {
+            onResult(f) { toast('Gelandet: ' + f.num); taskSpin.disabled = false; taskSpin.textContent = 'Noch einmal drehen'; tw.selectedIdx = -1; },
+            onSpin() { taskSpin.disabled = true; taskSpin.textContent = 'Kugel rollt …'; }
+          });
+          if (tw) taskSpin.onclick = () => tw.spin(1.05);
+        }
 
         if (g('timer-btn')) g('timer-btn').onclick = function () {
           if (state.timerRunning) { clearInterval(state.timerId); state.timerId = null; state.timerRunning = false; }
@@ -2452,7 +2539,10 @@
         if (g('btn-res-winb')) g('btn-res-winb').onclick = function () { resolveOutcome('winB'); };
 
         if (g('btn-skip')) g('btn-skip').onclick = function () {
-          if (state.landedField) openTaskForField(state.landedField.num, state.currentTask.id);
+          if (!state.landedField || getActive().chips < 1) return;
+          payToBank(getActive(), 1);
+          toast('Joker: 1 Chip an die Bank');
+          openTaskForField(state.landedField.num, state.currentTask.id);
         };
         if (g('btn-pass-refuse')) g('btn-pass-refuse').onclick = function () {
           const act = getActive();
@@ -2479,8 +2569,28 @@
         if (typeof next.player.penalties === 'number') next.player.penalties += 1;
         const entry = (state.previewPenalty && state.previewPenalty.tier === next.tier && !state.activePenalty)
           ? state.previewPenalty : drawPenalty(next.tier);
-        state.activePenalty = { player: next.player, tier: next.tier, pointLoss: next.pointLoss || 0, entry: entry, showClean: true, advanceAfter: advanceAfter, isTest: false };
+        const drinker = state.settings.mode === 'party' && !!next.player.drinks;
+        state.activePenalty = { player: next.player, tier: next.tier, pointLoss: next.pointLoss || 0, entry: entry, showClean: !drinker, advanceAfter: advanceAfter, isTest: false };
         renderPenaltyModal();
+      }
+
+      function chipPenaltyPlan(entry, p) {
+        const others = state.players.filter(x => x !== p);
+        if (entry.chip === 'toBank1') return { text: p.name + ' legt 1 Chip in die Bank.', run: () => payToBank(p, 1) };
+        if (entry.chip === 'toBank2') return { text: p.name + ' legt 2 Chips in die Bank.', run: () => payToBank(p, 2) };
+        if (entry.chip === 'giveLowest') {
+          const low = others.slice().sort((a, b) => a.chips - b.chips)[0];
+          return low ? { text: p.name + ' gibt 1 Chip an ' + low.name + '.', run: () => transferChips(p, low, 1) } : null;
+        }
+        if (entry.chip === 'giveTwoLowest') {
+          const lows = others.slice().sort((a, b) => a.chips - b.chips).slice(0, 2);
+          return { text: p.name + ' gibt je 1 Chip an ' + lows.map(x => x.name).join(' und ') + '.', run: () => lows.forEach(x => transferChips(p, x, 1)) };
+        }
+        if (entry.chip === 'richestTakes') {
+          const rich = others.slice().sort((a, b) => b.chips - a.chips)[0];
+          return rich ? { text: rich.name + ' nimmt sich 1 Chip von ' + p.name + '.', run: () => transferChips(p, rich, 1) } : null;
+        }
+        return null;
       }
 
       function renderPenaltyModal() {
@@ -2488,21 +2598,27 @@
         if (!ap) return;
         const p = ap.player;
         const isParty = state.settings.mode === 'party';
-        const useDrink = isParty && !!p.drinks && !ap.showClean;
+        const canDrink = isParty && !!p.drinks;
+        const useDrink = canDrink && !ap.showClean;
+        const e = ap.entry;
+        const plan = !useDrink && e.kind === 'chip' ? chipPenaltyPlan(e, p) : null;
+        const kindLabel = useDrink ? 'Drink' : (e.kind === 'dauer' ? 'Gilt bis zu deinem nächsten Zug' : (e.kind === 'chip' ? 'Chip-Strafe' : 'Sofort'));
+        const canBuy = !ap.isTest && state.settings.buyout && e.kind !== 'chip' && p.chips >= 2;
         const root = document.getElementById('modal-root');
         root.innerHTML = '<div class="backdrop center"><div class="sheet modal">' +
           '<div class="sheet-head" style="justify-content:center;border-bottom:none;padding-bottom:4px;">' +
-          '<span style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);">' + (ap.isTest ? 'Test-Strafe' : 'Konsequenz') + ' · ' + TIER_META[ap.tier].label + '</span></div>' +
+          '<span style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);">' + (ap.isTest ? 'Test-Strafe' : 'Strafe') + ' · ' + TIER_META[ap.tier].label + '</span></div>' +
           '<div class="sheet-body" style="padding-top:6px;">' +
           '<div class="row" style="justify-content:center;"><span class="dot" style="background:' + p.color + ';width:11px;height:11px;"></span><span style="font-size:22px;font-weight:700;">' + esc(p.name) + '</span></div>' +
           (ap.pointLoss > 0 ? '<div style="text-align:center;"><span class="mini-badge danger tabular">−' + ap.pointLoss + ' Pkt.</span></div>' : '') +
           '<div class="punish-box ' + (useDrink ? '' : 'clean') + '">' +
-          '<div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:' + (useDrink ? 'var(--gold)' : 'var(--muted)') + ';">' + esc(ap.entry.title) + '</div>' +
-          (useDrink
-            ? '<div class="punish-text">' + esc(formatDrinkText(ap.entry)) + '</div><button id="pm-toggle-clean" class="btn-link" type="button">Alkoholfreie Aufgabe wählen</button>'
-            : '<div class="punish-text">' + esc(ap.entry.clean) + '</div>' + (isParty && p.drinks ? '<button id="pm-toggle-clean" class="btn-link" type="button">Drink-Option anzeigen</button>' : '')) +
+          '<div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:' + (useDrink ? 'var(--gold)' : 'var(--muted)') + ';">' + esc(e.title) + ' · ' + kindLabel + '</div>' +
+          '<div class="punish-text">' + esc(useDrink ? formatDrinkText(e) : (plan ? plan.text : e.clean)) + '</div>' +
+          (plan && e.clean !== plan.text && e.chip === 'richestTakes' ? '<div class="punish-text" style="font-size:13px;color:var(--muted);">Danach darf ' + esc(plan.text.split(' nimmt')[0]) + ' dir eine Frage stellen, die du ehrlich beantwortest.</div>' : '') +
+          (canDrink ? '<button id="pm-toggle-clean" class="btn-link" type="button">' + (useDrink ? 'Lieber die Aufgabe machen' : 'Lieber trinken (' + formatSips(e) + ')') + '</button>' : '') +
           '</div>' +
-          '<div class="grid-2"><button id="pm-reroll" class="btn-secondary" type="button">Neu ziehen</button><button id="pm-done" class="btn-primary" type="button">' + (ap.isTest ? 'Schließen' : (state.penaltyQueue.length ? 'Nächste Person' : 'Weiter')) + '</button></div>' +
+          '<div class="grid-2"><button id="pm-reroll" class="btn-secondary" type="button">Neu ziehen</button><button id="pm-done" class="btn-primary" type="button">' + (ap.isTest ? 'Schließen' : (state.penaltyQueue.length ? 'Erledigt · Nächste Person' : 'Erledigt')) + '</button></div>' +
+          (canBuy ? '<button id="pm-buy" class="btn-ghost" type="button">Freikaufen für 2 Chips</button>' : '') +
           (ap.isTest ? '' : '<button id="pm-skip" class="btn-link" type="button">Strafe auslassen</button>') +
           '</div></div></div>';
 
@@ -2512,9 +2628,17 @@
         const closePenalty = () => {
           const adv = ap.advanceAfter;
           if (state.penaltyQueue.length) showNextPenalty(adv);
-          else { state.activePenalty = null; root.innerHTML = ''; if (adv) nextTurn(); }
+          else { state.activePenalty = null; root.innerHTML = ''; if (adv) nextTurn(); else if (state.view === 'game') renderGame(); }
         };
-        document.getElementById('pm-done').onclick = closePenalty;
+        document.getElementById('pm-done').onclick = function () {
+          if (!ap.isTest && !useDrink) {
+            if (plan) { plan.run(); toast(plan.text); }
+            if (e.kind === 'dauer') p.curse = { title: e.title, text: e.clean.replace(/^Bis zu deinem nächsten Zug /, '') };
+          }
+          closePenalty();
+        };
+        const buy = document.getElementById('pm-buy');
+        if (buy) buy.onclick = function () { payToBank(p, 2); toast(p.name + ' kauft sich frei: 2 Chips an die Bank'); closePenalty(); };
         const skip = document.getElementById('pm-skip');
         if (skip) skip.onclick = closePenalty;
       }
@@ -2555,10 +2679,14 @@
         if (state.drawerTab === 'options') {
           body = '<div class="between"><span style="font-size:13.5px;">Sound-Effekte</span><button id="opt-sound" class="toggle-pill ' + (state.settings.sound ? 'gold' : '') + '" type="button">' + (state.settings.sound ? 'An' : 'Aus') + '</button></div>' +
             '<div class="between"><span style="font-size:13.5px;">Auto-Aufgabe nach Dreh</span><button id="opt-auto" class="toggle-pill ' + (state.settings.autoOpenTask ? 'gold' : '') + '" type="button">' + (state.settings.autoOpenTask ? 'An' : 'Aus') + '</button></div>' +
+            '<div class="between"><span style="font-size:13.5px;">Einsätze vor jedem Dreh</span><button id="opt-bets" class="toggle-pill ' + (state.settings.bets ? 'gold' : '') + '" type="button">' + (state.settings.bets ? 'An' : 'Aus') + '</button></div>' +
+            '<div class="between"><span style="font-size:13.5px;">Strafe für 2 Chips freikaufen</span><button id="opt-buyout" class="toggle-pill ' + (state.settings.buyout ? 'gold' : '') + '" type="button">' + (state.settings.buyout ? 'An' : 'Aus') + '</button></div>' +
             '<div class="col" style="gap:6px;"><div class="section-label" style="margin-bottom:0;">PASS pro Spieler</div><div class="seg seg-3">' +
             [0, 1, 2].map(function (v) { return '<button data-pass="' + v + '" class="' + (state.settings.passPerPlayer === v ? 'active' : '') + '" type="button">' + v + (v === 0 ? ' (Strafe)' : '') + '</button>'; }).join('') +
             '</div></div>' +
             (inGame ? '<div class="divider"></div><button id="opt-reset" class="btn-fail" type="button">Neues Spiel (Setup)</button>' : '');
+        } else if (state.drawerTab === 'rules') {
+          body = RULES_HTML;
         } else if (state.drawerTab === 'players') {
           const plist = inGame ? state.players : state.setupPlayers;
           const tbl = inGame ? plist.reduce((a, p) => a + p.chips, 0) : 0;
@@ -2575,15 +2703,15 @@
           const all = getAllPenalties();
           const filtered = state.penaltyFilter === 'all' ? all : all.filter(p => p.tier === Number(state.penaltyFilter));
           const party = state.settings.mode === 'party';
-          body = '<p style="font-size:13px;color:var(--muted);">Jede Strafe hat eine alkoholfreie Aufgabe.' + (party ? ' Im Party-Modus kannst du optional zur Drink-Variante wechseln.' : '') + '</p>' +
+          body = '<p style="font-size:13px;color:var(--muted);">Jede Strafe hat eine Aufgabe. Im Party-Modus bekommt, wer trinkt, stattdessen die leichtere Drink-Variante. Wer nicht trinkt, macht die Aufgabe.</p>' +
             (party ? '<div class="seg seg-3">' + ['moderat', 'party', 'eskalation'].map(k => '<button data-pint="' + k + '" class="' + (state.settings.drinkIntensity === k ? 'active' : '') + '" type="button">' + INTENSITY_LABELS[k] + '</button>').join('') + '</div>' : '') +
             '<button id="btn-test-pen" class="btn-primary" style="min-height:42px;" type="button">Test-Strafe ziehen</button>' +
             '<div class="filter-row"><button class="chip ' + (state.penaltyFilter === 'all' ? 'active' : '') + '" data-pf="all" type="button">Alle</button>' +
             [1,2,3,4].map(t => '<button class="chip ' + (state.penaltyFilter === String(t) ? 'active' : '') + '" data-pf="' + t + '" type="button">' + TIER_META[t].label + '</button>').join('') + '</div>' +
-            '<div class="col" style="gap:7px;max-height:260px;overflow-y:auto;">' + filtered.map(p => '<div class="item-card"><div class="between"><strong style="font-size:13px;">' + esc(p.title) + '</strong><span class="mini-badge gold">' + TIER_META[p.tier].label + '</span></div><div style="font-size:12px;">' + esc(p.clean) + '</div>' + (party ? '<div style="font-size:12px;color:var(--muted);">' + esc(formatDrinkText(p)) + '</div>' : '') + '</div>').join('') + '</div>' +
+            '<div class="col" style="gap:7px;max-height:260px;overflow-y:auto;">' + filtered.map(p => '<div class="item-card"><div class="between"><strong style="font-size:13px;">' + esc(p.title) + '</strong><span class="row" style="gap:4px;">' + (p.kind === 'dauer' ? '<span class="mini-badge">Dauer</span>' : (p.kind === 'chip' ? '<span class="mini-badge">Chips</span>' : '')) + (p.party ? '<span class="mini-badge danger">Party</span>' : '') + '<span class="mini-badge gold">' + TIER_META[p.tier].label + '</span></span></div><div style="font-size:12px;">' + esc(p.clean) + '</div>' + (party ? '<div style="font-size:12px;color:var(--muted);">' + esc(formatDrinkText(p)) + '</div>' : '') + '</div>').join('') + '</div>' +
             '<form id="form-add-pen" class="col" style="gap:7px;"><div class="section-label" style="margin-bottom:0;">+ Eigene Strafe</div>' +
             '<div class="grid-2"><select id="cp-tier"><option value="1">Leicht</option><option value="2" selected>Mittel</option><option value="3">Schwer</option><option value="4">Chaos</option></select><input id="cp-title" class="input" placeholder="Titel" required /></div>' +
-            '<input id="cp-drink" class="input" placeholder="Drink ({s} = Schlücke)" /><input id="cp-clean" class="input" placeholder="Clean-Aktion" required /><button class="btn-secondary" type="submit">Speichern</button></form>';
+            '<input id="cp-drink" class="input" placeholder="Drink-Variante, leichter ({s} = Schlücke)" /><input id="cp-clean" class="input" placeholder="Aufgabe ohne Alkohol, etwas härter" required /><button class="btn-secondary" type="submit">Speichern</button></form>';
         } else {
           body = '<div style="font-size:12px;color:var(--gold);text-align:center;font-weight:600;">Gesamt: ' + state.tasks.length + ' Aufgaben</div>' +
             '<input id="tm-search" class="input" placeholder="Suchen (#ID, Titel, Text)…" value="' + esc(state.taskSearch) + '" />' +
@@ -2599,8 +2727,8 @@
 
         root.innerHTML = '<div class="backdrop" id="ov-bg"><div class="sheet">' +
           '<div class="sheet-head"><span>Einstellungen</span><button id="ov-close" class="icon-btn" aria-label="Einstellungen schließen" type="button">✕</button></div>' +
-          '<div style="padding:10px 14px 0;"><div class="seg" style="grid-template-columns:repeat(4,1fr);">' +
-          [['options','Optionen'],['penalties','Strafen'],['tasks','Aufgaben'],['players','Spieler']].map(x => '<button data-tab="' + x[0] + '" class="' + (state.drawerTab === x[0] ? 'active' : '') + '" style="font-size:11.5px;" type="button">' + x[1] + '</button>').join('') +
+          '<div style="padding:10px 14px 0;"><div class="seg" style="grid-template-columns:repeat(5,1fr);">' +
+          [['rules','Regeln'],['options','Optionen'],['penalties','Strafen'],['tasks','Aufgaben'],['players','Spieler']].map(x => '<button data-tab="' + x[0] + '" class="' + (state.drawerTab === x[0] ? 'active' : '') + '" style="font-size:11.5px;" type="button">' + x[1] + '</button>').join('') +
           '</div></div><div class="sheet-body">' + body + '</div></div></div>';
 
         document.getElementById('ov-bg').onclick = function (e) { if (e.target.id === 'ov-bg') closeOverlay(); };
@@ -2609,10 +2737,12 @@
 
         const g = id => document.getElementById(id);
         if (g('opt-sound')) g('opt-sound').onclick = function () { state.settings.sound = !state.settings.sound; Sound.enabled = state.settings.sound; persist(); renderOverlay(); };
+        if (g('opt-bets')) g('opt-bets').onclick = function () { state.settings.bets = !state.settings.bets; if (!state.settings.bets) cancelBets(); persist(); renderOverlay(); };
+        if (g('opt-buyout')) g('opt-buyout').onclick = function () { state.settings.buyout = !state.settings.buyout; persist(); renderOverlay(); };
         if (g('opt-auto')) g('opt-auto').onclick = function () { state.settings.autoOpenTask = !state.settings.autoOpenTask; persist(); renderOverlay(); };
         root.querySelectorAll('button[data-pass]').forEach(b => b.onclick = function () { state.settings.passPerPlayer = Number(b.dataset.pass); persist(); renderOverlay(); });
         if (g('opt-reset')) g('opt-reset').onclick = function () {
-          if (!window.confirm('Laufende Partie beenden und zum Setup zurückkehren?')) return;
+          if (this.dataset.armed !== '1') { this.dataset.armed = '1'; this.textContent = 'Wirklich beenden? Noch mal tippen'; return; }
           clearAsync();
           setView('setup');
           closeOverlay();
@@ -2650,7 +2780,7 @@
         if (g('form-add-pen')) g('form-add-pen').onsubmit = function (e) {
           e.preventDefault();
           const tier = Number(g('cp-tier').value);
-          state.customPenalties.unshift({ id: 'cp_' + Date.now(), tier: tier, baseSips: tier === 1 ? 1 : tier, title: g('cp-title').value.trim(), drink: g('cp-drink').value.trim() || '{s} — ' + g('cp-clean').value.trim(), clean: g('cp-clean').value.trim() });
+          state.customPenalties.unshift({ id: 'cp_' + Date.now(), tier: tier, kind: 'sofort', baseSips: tier <= 2 ? 1 : (tier === 3 ? 2 : 3), title: g('cp-title').value.trim(), drink: g('cp-drink').value.trim() || 'Trink {s}.', clean: g('cp-clean').value.trim() });
           persist(); toast('Strafe gespeichert'); renderOverlay();
         };
 
@@ -2697,7 +2827,7 @@
           } catch (err) { toast('Import-Fehler: ' + err.message); }
         };
         if (g('tm-reset')) g('tm-reset').onclick = function () {
-          if (!window.confirm('Standardaufgaben wiederherstellen? Eigene Aufgaben und Schalter werden zurückgesetzt.')) return;
+          if (this.dataset.armed !== '1') { this.dataset.armed = '1'; this.textContent = 'Eigene Aufgaben gehen verloren. Noch mal tippen'; return; }
           state.tasks = DEFAULT_TASKS.map(t => Object.assign({}, t, { tags: (t.tags || []).slice() }));
           persist(); toast('Standardaufgaben wiederhergestellt'); renderOverlay();
         };
@@ -2815,6 +2945,7 @@
           };
           document.getElementById('btn-open-penalties').onclick = function () { openOverlay('penalties'); };
           document.getElementById('btn-open-tasks').onclick = function () { openOverlay('tasks'); };
+          document.getElementById('btn-open-rules').onclick = function () { openOverlay('rules'); };
           document.getElementById('btn-start-game').onclick = startGame;
 
           syncSetupUI();
