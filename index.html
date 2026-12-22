@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Risky Roulette</title>
-  <meta name="claude:search" content="Partyspiel-Begleiter für ein Roulette mit 12 Feldern und Chips. Zwei Spielmodi: Regulär dreht das Rad in jedem Zug, beim Rundendreh dreht es einmal pro Runde und dazwischen ziehen alle Karten. Aufgaben aus fünf Kategorien wie Duell, Story oder Chaos, dazu Strafen, wahlweise mit Drink. Animierte Strafkarten mit Würfel, Münzwurf und Konfetti. Ruhiges, helles oder dunkles Design im iOS-Stil.">
+  <meta name="claude:search" content="Partyspiel-Begleiter für ein Roulette mit 12 Feldern und Chips. Drei Spielmodi: Regulär dreht das Rad in jedem Zug, beim Rundendreh dreht es einmal pro Runde und dazwischen ziehen alle Karten, und der Autopilot bringt spät am Abend kurze Minispiele in riesiger Schrift. Aufgaben aus fünf Kategorien wie Duell, Story oder Chaos, dazu Strafen, wahlweise mit Drink. Animierte Strafkarten mit Würfel, Münzwurf und Konfetti. Ruhiges, helles oder dunkles Design im iOS-Stil.">
 
   <style>
     :root {
@@ -281,6 +281,57 @@
     @keyframes drop { from { transform: translateY(-300px) rotate(-22deg); opacity: 0; } } @keyframes lift { to { transform: translateY(-320px) rotate(20deg); opacity: 0; } }
     .chipm-line { display: flex; align-items: center; gap: 12px; padding: 9px 0; } .chipm-line > div { flex: 1; } .chipm-line strong { display: block; font-size: 18px; letter-spacing: -.02em; } .chipm-line div span { font-size: 14px; color: var(--muted); line-height: 1.3; display: block; }
     .chipm-line > b { font-size: 21px; letter-spacing: -.03em; white-space: nowrap; } .plus { color: var(--ok); } .minus { color: var(--danger); } .chipm .hint { text-align: center; margin-top: 6px; }
+
+    /* Autopilot */
+    .auto-on, .auto-on body { overflow: hidden; }
+    .mode.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 16px; } .mode.wide svg { width: 92px; height: 84px; flex: none; margin: 0; } .mode.wide div { display: flex; flex-direction: column; gap: 4px; }
+    .auto { position: fixed; inset: 0; z-index: 120; background: var(--ab); color: var(--ink); --fill2: rgba(0,0,0,.12); --card: #fff; --k: #1d1d1f; display: flex; flex-direction: column; transition: background-color .25s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+    .auto.lightink { --fill2: rgba(255,255,255,.2); }
+    .a-top { display: flex; justify-content: space-between; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 12px 0; position: relative; z-index: 3; }
+    .a-top button { min-height: 44px; padding: 0 14px; border-radius: 99px; background: rgba(0,0,0,.09); font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; } .lightink .a-top button { background: rgba(255,255,255,.16); } .a-top svg { width: 20px; height: 20px; }
+    #auto-stage { flex: 1; min-height: 0; display: flex; }
+    .a-card { flex: 1; display: flex; flex-direction: column; min-height: 0; position: relative; } .a-card:not(.tug):not(.fingers) { animation: acard .38s cubic-bezier(.2,.85,.25,1.08); width: 100%; max-width: 620px; margin: 0 auto; }
+    @keyframes acard { from { transform: translateY(50px) rotate(2deg) scale(.93); opacity: 0; } }
+    .a-mid { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: clamp(8px, 2vh, 18px); padding: 10px 20px; }
+    .auto h1 { font-size: clamp(38px, 11.5vw, 66px); font-weight: 800; letter-spacing: -.04em; line-height: 1.02; overflow-wrap: anywhere; text-wrap: balance; max-width: 100%; } .auto h1.long { font-size: clamp(33px, 9.4vw, 54px); } .auto h1.short { font-size: clamp(54px, 17vw, 96px); }
+    .auto p { font-size: clamp(20px, 5.6vw, 26px); font-weight: 500; line-height: 1.25; letter-spacing: -.015em; text-wrap: balance; }
+    .a-over { font-size: clamp(20px, 5.8vw, 28px); font-weight: 700; letter-spacing: -.02em; opacity: .8; line-height: 1.15; }
+    .a-art { flex: 0 1 auto; } .a-art .fx { width: min(46vw, 25vh, 210px); height: min(46vw, 25vh, 210px); display: block; }
+    .a-what { font-size: clamp(28px, 8vw, 44px); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; background: var(--ink); color: var(--ab); border-radius: 24px; padding: 14px 22px; text-wrap: balance; }
+    .a-foot { padding: 8px 16px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; } .a-foot:empty { padding-bottom: env(safe-area-inset-bottom); }
+    .a-btn { width: 100%; min-height: clamp(66px, 11vh, 92px); border-radius: 28px; background: var(--ink); color: var(--ab); font-size: clamp(24px, 7vw, 34px); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; padding: 8px 12px; } .a-btn.ghost { background: transparent; box-shadow: inset 0 0 0 3px var(--ink); color: var(--ink); min-height: 62px; font-size: clamp(19px, 5.4vw, 25px); }
+    .a-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .a-two .a-btn { min-height: clamp(76px, 12vh, 104px); }
+    .a-count { font-size: min(62vw, 46vh); font-weight: 800; line-height: .9; letter-spacing: -.06em; animation: slam .5s cubic-bezier(.2,.9,.25,1.1); } @keyframes slam { from { transform: scale(2.6); opacity: 0; } }
+    .flash { animation: shake .5s !important; } .flash h1 { font-size: clamp(56px, 16vw, 104px) !important; } @keyframes shake { 0%,100% { transform: none; } 15%,55% { transform: translate(-12px,6px) rotate(-2deg); } 35%,75% { transform: translate(12px,-6px) rotate(2deg); } }
+    .verdict h1 { animation: slam .45s cubic-bezier(.2,.9,.25,1.1); } .verdict .a-what { animation: pop .5s .25s cubic-bezier(.2,.9,.25,1.2) backwards; }
+    .a-names { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; } .a-names button { min-height: clamp(84px, 14vh, 124px); border-radius: 28px; color: #1d1d1f; font-size: clamp(22px, 6.4vw, 32px); font-weight: 800; letter-spacing: -.03em; padding: 6px 10px; overflow-wrap: anywhere; line-height: 1.05; box-shadow: 0 0 0 4px var(--ink); } .a-names button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+    .fx .sparky { animation: beat .3s infinite; } .fx .bombb { animation: sway 1s ease-in-out infinite; } .ticking .a-art { transition: transform .12s; } .fx .pup { animation: look 2.2s infinite; } @keyframes look { 0%,100% { transform: translateX(-8px); } 50% { transform: translateX(8px); } } .fx .poke { animation: poke .9s ease-in-out infinite; } @keyframes poke { 50% { transform: translateY(-10px); } }
+
+    .croc { width: min(100%, 400px); position: relative; } .croc > div { transition: transform .13s ease-in; }
+    .c-up, .c-low { background: #5f9a3c; border: 4px solid #1d1d1f; } .c-up { height: 84px; border-radius: 60px 60px 18px 18px; position: relative; z-index: 2; margin-top: 22px; } .c-low { height: 46px; border-radius: 14px 14px 46px 46px; }
+    .c-up .eye { position: absolute; top: -26px; width: 52px; height: 52px; border-radius: 50%; background: #fff; border: 4px solid #1d1d1f; left: 21%; } .c-up .eye + .eye { left: auto; right: 21%; } .c-up .eye::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #1d1d1f; left: 13px; top: 17px; } .c-up b { position: absolute; bottom: 16px; width: 13px; height: 9px; border-radius: 50%; background: #1d1d1f; left: 42%; } .c-up b + b { left: 54%; }
+    .c-mouth { background: #8e2531; border: solid #1d1d1f; border-width: 0 4px; margin: 0 12px; padding: 0 6px; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; } .c-mouth div { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .c-mouth button { height: 72px; background: #fff; border: 4px solid #1d1d1f; border-top: 0; border-radius: 6px 6px 50% 50% / 6px 6px 78% 78%; } .c-mouth div + div button { border: 4px solid #1d1d1f; border-bottom: 0; border-radius: 50% 50% 6px 6px / 78% 78% 6px 6px; } .c-mouth button:disabled { opacity: 1; background: #d3818b; transform: translateY(-34px); } .c-mouth div + div button:disabled { transform: translateY(34px); } .c-mouth div { overflow: hidden; }
+    .croc.snap { animation: shake .5s .13s; } .croc.snap .c-up { transform: translateY(78px); } .croc.snap .c-low { transform: translateY(-78px); } .croc.snap .c-mouth { transform: scaleY(.06); }
+
+    .a-arena { flex: 1; position: relative; overflow: hidden; touch-action: none; display: flex; } .a-arena .a-mid { pointer-events: none; transition: opacity .2s; } .a-arena.busy .a-mid { opacity: .25; }
+    .a-dot { position: absolute; width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%; box-shadow: 0 0 0 10px rgba(255,255,255,.25); pointer-events: none; animation: beat .8s infinite; } .a-dot.hot { box-shadow: 0 0 0 16px #fff; } .a-dot.boom { animation: grow .8s forwards cubic-bezier(.5,0,.3,1); z-index: 2; } @keyframes grow { 30% { transform: scale(.7); } to { transform: scale(18); } }
+
+    .tug { overflow: hidden; } .tug .a-foot { display: none; } .t-half { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; touch-action: none; transition: top .1s, bottom .1s; } .t-b { top: 0; bottom: var(--p); } .t-a { bottom: 0; top: calc(100% - var(--p)); border-top: 10px solid #1d1d1f; } .t-half span { font-size: clamp(40px, 13vw, 84px); font-weight: 800; letter-spacing: -.04em; color: #1d1d1f; pointer-events: none; } .t-b span { transform: rotate(180deg); }
+    .tug.a-card { margin-top: 6px; }
+    .a-track { width: 100%; height: 84px; border-radius: 42px; background: rgba(0,0,0,.14); position: relative; margin-top: 18px; } .a-track i { position: absolute; left: 37%; width: 26%; top: 0; bottom: 0; background: #fff; } .a-track b { position: absolute; top: 10px; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; background: #a6323d; border: 5px solid #1d1d1f; } .a-mid:has(.a-track) { padding-inline: 48px; } .a-track b.hit { animation: bump .5s; } .a-track b.miss { animation: shake .5s; }
+    .a-flip { width: min(38vw, 22vh, 170px); aspect-ratio: 5/7; perspective: 800px; } .a-flip span { display: block; width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.3,.7,.3,1); } .a-flip b { position: absolute; inset: 0; border-radius: 22px; border: 5px solid #1d1d1f; -webkit-backface-visibility: hidden; backface-visibility: hidden; background: repeating-linear-gradient(45deg, #fff 0 12px, #ec99bd 12px 24px); } .a-flip b + b { transform: rotateY(180deg); background: #a6323d; } .a-flip.r1 b + b { background: #1d1d1f; } .a-flip.r0 span, .a-flip.r1 span { transform: rotateY(900deg); }
+    .a-colors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; } .a-colors button { min-height: clamp(78px, 13vh, 110px); border-radius: 28px; font-size: 28px; font-weight: 800; letter-spacing: -.03em; box-shadow: 0 0 0 4px var(--ink); } .a-colors button:last-child { grid-column: 1 / -1; }
+    .auto .wheel-wrap { width: min(84vw, 48vh); max-width: none; }
+    .waterc::before { content: ''; position: fixed; inset: 0; background: #2f8fd8; z-index: -1; animation: fillup 3.5s ease-out; transform-origin: bottom; } @keyframes fillup { from { transform: scaleY(0); } }
+    .a-awards { display: grid; gap: 10px; width: 100%; max-width: 420px; } .a-awards div { display: flex; align-items: center; gap: 14px; background: rgba(255,255,255,.5); border-radius: 24px; padding: 12px 16px; text-align: left; } .a-awards .av { width: 48px; height: 48px; font-size: 21px; } .a-awards div > span:last-child { font-size: 16px; line-height: 1.25; } .a-awards strong { display: block; font-size: 24px; letter-spacing: -.03em; } .auto .a-home { font-size: 17px; }
+    .end .a-art .fx { width: 92px; height: 92px; }
+    .sheet-body > * { flex-shrink: 0; }
+    @media (max-height: 680px) { .a-art .fx { width: 19vh; height: 19vh; } .auto h1 { font-size: clamp(32px, 9.6vw, 52px); } .auto h1.long { font-size: clamp(28px, 8vw, 44px); } .auto p { font-size: 19px; } .a-what { font-size: clamp(23px, 6.6vw, 34px); padding: 10px 16px; border-radius: 20px; } .a-mid { gap: 8px; padding-block: 6px; } .a-foot { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+      .c-mouth button { height: 60px; } .c-mouth { gap: 14px; } .c-up { height: 64px; } .c-up b { bottom: 8px; } .c-low { height: 32px; } .croc.snap .c-up { transform: translateY(62px); } .croc.snap .c-low { transform: translateY(-62px); } .a-awards div { padding: 7px 14px; border-radius: 18px; } .a-awards { gap: 6px; } .a-awards .av { width: 38px; height: 38px; font-size: 17px; } .a-awards strong { font-size: 19px; } .auto .a-home { font-size: 15px; } .end .a-art { display: none; } }
+    @media (max-height: 580px) { .a-art .fx { width: 15vh; height: 15vh; } .a-btn { min-height: 58px; } .a-btn.ghost { min-height: 50px; } .auto h1.long { font-size: 26px; } .a-names button { min-height: 72px; } .auto .wheel-wrap { width: 42vh; } }
+    .a-top button { white-space: nowrap; flex: none; } @media (max-width: 370px) { .a-top { padding-inline: 8px; gap: 4px; } .a-top button { padding: 0 10px; font-size: 14px; } }
   </style>
 </head>
 <body>
@@ -307,29 +358,30 @@
       <div class="modes" role="group" aria-label="Spielmodus">
         <button id="play-regular" class="mode active" type="button"><svg viewBox="0 0 120 96" aria-hidden="true"><circle cx="60" cy="48" r="46" fill="var(--bowl2)"/><circle cx="60" cy="48" r="43" fill="var(--track)"/><path d="M77.0 48.0L95.0 48.0A35 35 0 0 1 90.3 65.5L74.7 56.5A17 17 0 0 0 77.0 48.0" fill="#ec99bd" stroke="var(--card)"/><path d="M74.7 56.5L90.3 65.5A35 35 0 0 1 77.5 78.3L68.5 62.7A17 17 0 0 0 74.7 56.5" fill="#ddc4a4" stroke="var(--card)"/><path d="M68.5 62.7L77.5 78.3A35 35 0 0 1 60.0 83.0L60.0 65.0A17 17 0 0 0 68.5 62.7" fill="#27282b" stroke="var(--card)"/><path d="M60.0 65.0L60.0 83.0A35 35 0 0 1 42.5 78.3L51.5 62.7A17 17 0 0 0 60.0 65.0" fill="#a6323d" stroke="var(--card)"/><path d="M51.5 62.7L42.5 78.3A35 35 0 0 1 29.7 65.5L45.3 56.5A17 17 0 0 0 51.5 62.7" fill="#ec99bd" stroke="var(--card)"/><path d="M45.3 56.5L29.7 65.5A35 35 0 0 1 25.0 48.0L43.0 48.0A17 17 0 0 0 45.3 56.5" fill="#ddc4a4" stroke="var(--card)"/><path d="M43.0 48.0L25.0 48.0A35 35 0 0 1 29.7 30.5L45.3 39.5A17 17 0 0 0 43.0 48.0" fill="#27282b" stroke="var(--card)"/><path d="M45.3 39.5L29.7 30.5A35 35 0 0 1 42.5 17.7L51.5 33.3A17 17 0 0 0 45.3 39.5" fill="#a6323d" stroke="var(--card)"/><path d="M51.5 33.3L42.5 17.7A35 35 0 0 1 60.0 13.0L60.0 31.0A17 17 0 0 0 51.5 33.3" fill="#ec99bd" stroke="var(--card)"/><path d="M60.0 31.0L60.0 13.0A35 35 0 0 1 77.5 17.7L68.5 33.3A17 17 0 0 0 60.0 31.0" fill="#ddc4a4" stroke="var(--card)"/><path d="M68.5 33.3L77.5 17.7A35 35 0 0 1 90.3 30.5L74.7 39.5A17 17 0 0 0 68.5 33.3" fill="#27282b" stroke="var(--card)"/><path d="M74.7 39.5L90.3 30.5A35 35 0 0 1 95.0 48.0L77.0 48.0A17 17 0 0 0 74.7 39.5" fill="#a1b66a" stroke="var(--card)"/><circle cx="60" cy="48" r="13" fill="var(--hub1)"/><circle cx="83" cy="17" r="4.2" fill="#fff" stroke="rgba(0,0,0,.25)"/></svg><strong>Regulär</strong><span>Das Rad dreht in jedem Zug.</span></button>
         <button id="play-round" class="mode" type="button"><svg viewBox="0 0 120 96" aria-hidden="true"><g stroke="var(--card)" stroke-width="2"><rect x="34" y="16" width="46" height="66" rx="9" fill="#ddc4a4" transform="rotate(-17 57 90)"/><rect x="37" y="13" width="46" height="66" rx="9" fill="#a6323d"/><rect x="40" y="16" width="46" height="66" rx="9" fill="#ec99bd" transform="rotate(17 63 90)"/></g><path d="M78 31l-10 16h8l-3 14 11-17h-8z" fill="#151318"/></svg><strong>Rundendreh</strong><span>Ein Dreh pro Runde, dazwischen ziehst du Karten.</span></button>
+        <button id="play-auto" class="mode wide" type="button"><svg viewBox="0 0 100 92" aria-hidden="true"><g transform="rotate(-9 50 46)"><circle cx="50" cy="46" r="38" fill="#f4c552" stroke="#1d1d1f" stroke-width="4"/><circle cx="37" cy="38" r="6" fill="#1d1d1f"/><path d="M56 40q8-9 16 0" fill="none" stroke="#1d1d1f" stroke-width="5" stroke-linecap="round"/><path d="M30 54h40a20 20 0 0 1-40 0z" fill="#1d1d1f"/><path d="M48 62a9 9 0 0 1 18 0v11a9 9 0 0 1-18 0z" fill="#ec99bd" stroke="#1d1d1f" stroke-width="3"/><path d="M57 63v8" stroke="#a6323d" stroke-width="3" stroke-linecap="round"/></g></svg><div><strong>Autopilot</strong><span>Für spät am Abend. Ein Knopf, kurze Spiele, keine Regeln. Die App sagt alles an.</span></div></button>
       </div>
 
       <h2 class="group-title">Spieler</h2>
       <div class="list">
         <div id="setup-players-list"></div>
         <button id="btn-add-player" class="li sep add" type="button">Spieler hinzufügen</button>
-        <label class="li sep"><span>Spielleitung</span><select id="setup-gm"></select></label>
+        <label class="li sep" data-noauto><span>Spielleitung</span><select id="setup-gm"></select></label>
       </div>
 
       <h2 class="group-title">Partie</h2>
       <div class="list">
         <div class="li"><span>Rad</span><div class="seg seg-2"><button id="wheel-digital" type="button">In der App</button><button id="wheel-table" type="button">Am Tisch</button></div></div>
         <label id="ball-option" class="li hidden"><span>Aufgaben, die laufen, solange die Kugel rollt</span><input id="wheel-long-ball" type="checkbox" /></label>
-        <div class="li"><span>Runden</span><div class="seg seg-2"><button id="rnd-2" type="button">2</button><button id="rnd-3" type="button">3 + Finale</button></div></div>
+        <div class="li" data-noauto><span>Runden</span><div class="seg seg-2"><button id="rnd-2" type="button">2</button><button id="rnd-3" type="button">3 + Finale</button></div></div>
         <div class="li"><span>Strafen</span><div class="seg seg-2"><button id="mode-fun" type="button">Alkoholfrei</button><button id="mode-party" type="button">Party</button></div></div>
-        <div id="setup-intensity-wrap" class="li"><span>Stärke</span><div class="seg seg-3"><button id="int-moderat" type="button">Sanft</button><button id="int-party" type="button">Mittel</button><button id="int-eskalation" type="button">Hart</button></div></div>
+        <div id="setup-intensity-wrap" class="li" data-noauto><span>Stärke</span><div class="seg seg-3"><button id="int-moderat" type="button">Sanft</button><button id="int-party" type="button">Mittel</button><button id="int-eskalation" type="button">Hart</button></div></div>
       </div>
-      <p id="int-hint" class="hint" style="margin:-10px 16px 0;"></p>
+      <p id="int-hint" data-noauto class="hint" style="margin:-10px 16px 0;"></p>
 
       <div class="list">
         <button id="btn-open-rules" class="li" type="button"><span>So wird gespielt</span><span class="val"></span></button>
-        <button id="btn-open-tasks" class="li" type="button"><span>Aufgaben</span><span class="val" id="task-count"></span></button>
-        <button id="btn-open-penalties" class="li" type="button"><span>Strafen ansehen</span><span class="val"></span></button>
+        <button id="btn-open-tasks" data-noauto class="li" type="button"><span>Aufgaben</span><span class="val" id="task-count"></span></button>
+        <button id="btn-open-penalties" data-noauto class="li" type="button"><span>Strafen ansehen</span><span class="val"></span></button>
       </div>
       <div class="startbar"><button id="btn-start-game" class="btn-primary" type="button">Spiel starten</button></div>
     </main>
@@ -732,10 +784,11 @@
         requestAnimationFrame(step);
       }
 
+      const AUTO_SMILE = '<svg viewBox="0 0 100 92" aria-hidden="true"><g transform="rotate(-9 50 46)"><circle cx="50" cy="46" r="38" fill="#f4c552" stroke="#1d1d1f" stroke-width="4"/><circle cx="37" cy="38" r="6" fill="#1d1d1f"/><path d="M56 40q8-9 16 0" fill="none" stroke="#1d1d1f" stroke-width="5" stroke-linecap="round"/><path d="M30 54h40a20 20 0 0 1-40 0z" fill="#1d1d1f"/><path d="M48 62a9 9 0 0 1 18 0v11a9 9 0 0 1-18 0z" fill="#ec99bd" stroke="#1d1d1f" stroke-width="3"/><path d="M57 63v8" stroke="#a6323d" stroke-width="3" stroke-linecap="round"/></g></svg>';
       const RULES_HTML =
         '<div class="rules">' +
         '<h3>Ziel</h3><p>Wer am Ende die meisten Punkte hat, gewinnt. Jeder Chip zählt am Schluss einen Punkt.</p>' +
-        '<h3>Zwei Spielmodi</h3><p><strong>Regulär:</strong> Das Rad dreht in jedem Zug und bestimmt, welche Aufgabe kommt.</p><p style="margin-top:6px;"><strong>Rundendreh:</strong> Das Rad dreht nur einmal am Anfang jeder Runde. Danach sucht sich jede Person eine von drei Karten aus. Die gedrehte Kategorie bringt in dieser Runde 1 Punkt extra. Aufgaben, die das Rad brauchen, kommen hier nicht vor.</p><p style="margin-top:6px;">Hängt die Kugel am Tisch, tippst du auf „In der App drehen“. Den Modus kannst du auch mitten im Spiel wechseln.</p>' +
+        '<h3>Drei Spielmodi</h3><p><strong>Regulär:</strong> Das Rad dreht in jedem Zug und bestimmt, welche Aufgabe kommt.</p><p style="margin-top:6px;"><strong>Rundendreh:</strong> Das Rad dreht nur einmal am Anfang jeder Runde. Danach sucht sich jede Person eine von drei Karten aus. Die gedrehte Kategorie bringt in dieser Runde 1 Punkt extra. Aufgaben, die das Rad brauchen, kommen hier nicht vor.</p><p style="margin-top:6px;"><strong>Autopilot:</strong> Für spät am Abend. Die App zeigt eine Karte nach der anderen und liest sie vor. Es gibt keine Punkte, keine Chips und nie mehr als 1 Schluck. Alle sieben Karten ist Wasserpause. Du kannst ihn auch mitten in einer Partie über das Zahnrad starten und danach weiterspielen.</p><p style="margin-top:6px;">Hängt die Kugel am Tisch, tippst du auf „In der App drehen“. Den Modus kannst du auch mitten im Spiel wechseln.</p>' +
         '<h3>Chips</h3><p><strong>So bekommst du welche:</strong> Duell gewonnen: 1 Chip. Chaos geschafft: 2 Chips. Wette auf dich gewonnen: dein Einsatz kommt doppelt zurück. Beim Dreh richtig gesetzt: 1 oder 4 Chips dazu. Auf den Knöpfen steht vorher, was es gibt, und jede Bewegung zeigt die App groß an.</p><p style="margin-top:6px;">Im Spiel sind immer 18 Chips. Zum Start bekommt bei 3 Personen jede 5 Chips, bei 4 Personen je 4, bei 5 Personen je 3. Der Rest liegt in der Bank. Ist die Bank leer, gibt es Punkte statt Chips. Wer pleite ist, bekommt zu Beginn jeder neuen Runde einen Rettungschip aus der Bank.</p>' +
         '<h3>Ein Zug</h3><ol>' +
         '<li><strong>Einsätze:</strong> Vor dem Dreh darf jede Person 1 Chip auf eine Zahl oder auf Gerade/Ungerade legen. Zahl getroffen: Chip zurück und 4 dazu. Gerade/Ungerade richtig: Chip zurück und 1 dazu. Daneben: Chip geht an die Bank.</li>' +
@@ -846,7 +899,8 @@
         view: 'setup', // 'setup' | 'game' | 'finale' | 'podium'
         settings: {
           mode: savedSettings.mode || 'fun',
-          playMode: savedSettings.playMode === 'round' ? 'round' : 'regular', // 'regular' = Rad jeden Zug, 'round' = ein Dreh pro Runde
+          playMode: ['round', 'auto'].includes(savedSettings.playMode) ? savedSettings.playMode : 'regular',
+          voice: savedSettings.voice !== false, // Autopilot liest vor // 'regular' = Rad jeden Zug, 'round' = ein Dreh pro Runde
           drinkIntensity: saved && saved.settings && saved.settings.drinkIntensity ? saved.settings.drinkIntensity : 'moderat',
           totalRounds: saved && saved.settings && saved.settings.totalRounds ? saved.settings.totalRounds : 3,
           passPerPlayer: saved && saved.settings && typeof saved.settings.passPerPlayer === 'number' ? saved.settings.passPerPlayer : 0,
@@ -1487,13 +1541,18 @@
         document.getElementById('rnd-2').classList.toggle('active', state.settings.totalRounds === 2);
         document.getElementById('rnd-3').classList.toggle('active', state.settings.totalRounds === 3);
         document.getElementById('task-count').textContent = state.tasks.length;
-        document.getElementById('play-regular').classList.toggle('active', !isRound());
+        const auto = state.settings.playMode === 'auto';
+        document.querySelectorAll('[data-noauto]').forEach(x => x.classList.toggle('hidden', auto));
+        document.getElementById('play-auto').classList.toggle('active', auto);
+        document.getElementById('play-auto').setAttribute('aria-pressed', auto);
+        document.getElementById('btn-start-game').textContent = auto ? 'Autopilot starten' : 'Spiel starten';
+        document.getElementById('play-regular').classList.toggle('active', !isRound() && !auto);
         document.getElementById('play-round').classList.toggle('active', isRound());
-        document.getElementById('play-regular').setAttribute('aria-pressed', !isRound());
+        document.getElementById('play-regular').setAttribute('aria-pressed', !isRound() && !auto);
         document.getElementById('play-round').setAttribute('aria-pressed', isRound());
         document.getElementById('wheel-digital').classList.toggle('active', !table);
         document.getElementById('wheel-table').classList.toggle('active', table);
-        document.getElementById('ball-option').classList.toggle('hidden', !table || isRound());
+        document.getElementById('ball-option').classList.toggle('hidden', !table || isRound() || auto);
         document.getElementById('wheel-long-ball').checked = state.settings.allowLongBall;
         const gmSel = document.getElementById('setup-gm');
         const fillGm = () => {
@@ -1535,6 +1594,7 @@
       }
 
       function startGame() {
+        if (state.settings.playMode === 'auto') { Auto.start(); return; }
         if (state.setupPlayers.length < 3) { toast('Mindestens 3 Spieler nötig.'); return; }
         if (!state.tasks.some(isTaskEligible)) { toast('Aktiviere mindestens eine passende Aufgabe.'); return; }
         Sound.ensure();
@@ -2480,7 +2540,8 @@
         if (state.drawerTab === 'options') {
           const seg2 = (attr, cur, opts) => '<div class="seg seg-2">' + opts.map(o => '<button ' + attr + '="' + o[0] + '" class="' + (cur === o[0] ? 'active' : '') + '" type="button">' + o[1] + '</button>').join('') + '</div>';
           const sw = (id, on, label) => '<div class="li"><span>' + label + '</span>' + switchBtn('id="' + id + '"', on, label) + '</div>';
-          body = '<div class="list"><div class="li"><span>Modus</span>' + seg2('data-play', state.settings.playMode, [['regular', 'Regulär'], ['round', 'Rundendreh']]) + '</div>' +
+          body = '<button id="opt-autopilot" class="mode wide" type="button">' + AUTO_SMILE + '<div><strong>Autopilot starten</strong><span>' + (inGame ? 'Zu spät für Regeln? Ihr könnt danach hier weiterspielen.' : 'Ein Knopf, kurze Spiele, keine Regeln.') + '</span></div></button>' +
+            '<div class="list"><div class="li"><span>Modus</span>' + seg2('data-play', state.settings.playMode, [['regular', 'Regulär'], ['round', 'Rundendreh']]) + '</div>' +
             '<div class="li"><span>Rad</span>' + seg2('data-wm', state.settings.wheelMode, [['digital', 'In der App'], ['table', 'Am Tisch']]) + '</div></div>' +
             '<p class="hint" style="margin-top:-6px;">Beides kannst du auch mitten im Spiel wechseln, zum Beispiel wenn die Kugel hängt.</p>' +
             '<div class="list">' + sw('opt-sound', state.settings.sound, 'Ton') + sw('opt-auto', state.settings.autoOpenTask, 'Nach dem Dreh gleich weiter') +
@@ -2544,6 +2605,7 @@
 
         const g = id => document.getElementById(id);
         if (g('opt-sound')) g('opt-sound').onclick = function () { state.settings.sound = !state.settings.sound; Sound.enabled = state.settings.sound; persist(); renderOverlay(); };
+        if (g('opt-autopilot')) g('opt-autopilot').onclick = () => Auto.start();
         root.querySelectorAll('button[data-play]').forEach(b => b.onclick = function () {
           if (state.settings.playMode === b.dataset.play) return;
           if (state.view === 'game' && !state.currentTask && (state.landedField || wheels['game-wheel']?.spinning)) { toast('Erst den Dreh abwarten.'); return; }
@@ -2695,7 +2757,9 @@
             (duelKing.duelWins ? '<p>Meiste Duellsiege · ' + esc(sorted.filter(p => p.duelWins === duelKing.duelWins).map(p => p.name).join(', ')) + '</p>' : '') +
             '<p>Meiste Chips · ' + esc(sorted.filter(p => p.chips === chipKing.chips).map(p => p.name).join(', ')) + '</p>' +
             (gamblers.length ? '<p>Höchster Finaleinsatz · ' + esc(gamblers.map(p => p.name).join(', ')) + '</p>' : '') + '</details>' +
+            '<button id="btn-to-auto" class="mode wide" type="button">' + AUTO_SMILE + '<div><strong>Weiter im Autopilot</strong><span>Kurze Spiele, keine Regeln, keine Punkte.</span></div></button>' +
             '<button id="btn-new-game" class="btn-primary" style="margin-top:auto;" type="button">Neue Partie</button>';
+          document.getElementById('btn-to-auto').onclick = () => Auto.start();
           document.getElementById('btn-new-game').onclick = function () { setView('setup'); syncSetupUI(); };
           return;
         }
@@ -2744,12 +2808,439 @@
       }
 
       /* ======================================================================
+         13b. AUTOPILOT: der einfache Modus für spät am Abend
+         Eine Karte nach der anderen, riesige Schrift, keine Punkte, keine Regeln.
+         ====================================================================== */
+      const Auto = (() => {
+        const POINT = ['Wer verläuft sich heute auf dem Heimweg?', 'Wer schläft heute als Erstes ein?', 'Wer hat heute am meisten gelabert?', 'Wer hat morgen den schlimmsten Kater?',
+          'Wer stirbt im Zombiefilm als Erstes?', 'Wer lacht am lautesten über die eigenen Witze?', 'Wer hält sich für nüchtern und ist es nicht?', 'Wer tanzt am schlechtesten, aber mit Herz?',
+          'Wer verliert heute noch sein Handy?', 'Wer bestellt gleich noch Döner?', 'Wer wäre der schlechteste Geheimagent?', 'Wer verliert im Memory gegen ein Kleinkind?', 'Wer weint bei Tierfilmen?',
+          'Wer sagt beim Banküberfall noch höflich Danke?', 'Wer redet heimlich mit Pflanzen?', 'Wer googelt sich selbst?', 'Wer kommt immer zu spät?', 'Wer kann am schlechtesten lügen?',
+          'Wer würde für eine Million nackt durch die Stadt laufen?', 'Wer hat die komischsten Sachen im Einkaufswagen?', 'Wer gewinnt im Schnarchen?', 'Wer wird mal Bürgermeister?', 'Wer fällt heute noch vom Stuhl?', 'Wer hat heimlich ein Kuscheltier?'];
+        const CMD = ['Hand auf den Kopf!', 'Nase anfassen!', 'Zunge raus!', 'Daumen auf den Tisch!', 'Ohren zuhalten!', 'Glas hoch!', 'Augen zu!', 'Muskeln zeigen!', 'Herz mit den Händen!', 'Klatschen!', 'Hände hoch!', 'Laut Muh rufen!', 'Zwinkern!', 'Arme verschränken!', 'Winken!', 'Backen aufblasen!'];
+        const FAKE = ['Käsebrot!', 'Gurke!', 'Waschbär!', 'Dieter!', 'Rührei!', 'Fahrradklingel!', 'Leberkäse!', 'Hubschrauber!'];
+        const BOMB = ['Tiere', 'Pizzabeläge', 'Biersorten', 'Automarken', 'Dinge im Kühlschrank', 'Dinge, die stinken', 'Süßigkeiten', 'Ausreden fürs Zuspätkommen', 'Kosenamen', 'Dinge im Bad', 'Fußballvereine', 'Obst und Gemüse', 'Filme', 'Sachen, die man verliert', 'Städte', 'Berufe', 'Dinge, die rund sind', 'Wörter mit K'];
+        const WHO = ['heute schon Pommes oder Döner hatten', 'heute schon gelogen haben', 'gerade aufs Klo müssen', 'etwas Schwarzes tragen', 'unter 30 % Akku haben', 'schon mal im Kino eingeschlafen sind', 'ein Loch in der Socke haben', 'heute schon ihr Handy gesucht haben',
+          'ihr eigenes Kennzeichen nicht wissen', 'schon mal gegen eine Glastür gelaufen sind', 'heute noch nichts gekocht haben', 'morgen ausschlafen dürfen', 'unter der Dusche singen', 'schon mal im falschen Zug saßen', 'heute schon laut gerülpst haben', 'älter sind als die Person links', 'gerade die Beine verschränken', 'schon mal vor einem Tier weggelaufen sind', 'als Kind Sand gegessen haben', 'jemandem hier am Tisch noch Geld schulden'];
+        const SOLO = [['mic', 'Sing irgendeinen Refrain!'], ['robot', 'Tanz 10 Sekunden wie ein Roboter!'], ['speech', 'Erzähl einen richtig schlechten Witz!'], ['hand', 'High Five mit jeder Person!'], ['mic', 'Heul wie ein Wolf!'], ['star', 'Zeig deinen besten Tanzmove!'],
+          ['question', 'Mach jemanden am Tisch nach. Die anderen raten!'], ['glass', 'Flirte 10 Sekunden mit deinem Glas!'], ['speech', 'Erklär sehr dramatisch, was ein Toaster macht!'], ['crown', 'Halte eine Rede als neuer König!'], ['speech', 'Zähl rückwärts von 20. Fehlerfrei!'], ['hand', 'Mach allen ein Kompliment!'],
+          ['phone', 'Zeig dein letztes Foto. Sofort!'], ['mic', 'Kommentier deinen nächsten Schluck wie beim Fußball!'], ['star', 'Steh 10 Sekunden still wie eine Statue!'], ['question', 'Sag das Alphabet ab M auf!'], ['speech', 'Rede bis zur nächsten Karte nur in Tierlauten!'], ['robot', 'Lauf auf der Stelle in Zeitlupe!']];
+        const ALL = [['clink', 'Stoßt alle an!', 'So laut Prost rufen, wie es geht.'], ['star', 'Gruppenfoto!', 'Alle machen die hässlichste Grimasse.'], ['hand', 'Trommelwirbel!', 'Alle trommeln 5 Sekunden auf den Tisch.'], ['hand', 'La Ola!', 'Die Welle geht dreimal um den Tisch.'], ['mic', 'Happy Birthday!', 'Alle singen. Egal, wer Geburtstag hat.'],
+          ['robot', 'Alle Roboter!', 'Bis zur nächsten Karte reden alle wie Roboter.'], ['mic', 'Tierkonzert!', 'Jeder ein anderes Tier. Alle gleichzeitig.'], ['hand', 'Platz wechseln!', 'Alle rutschen einen Platz nach links.'], ['speech', 'Flüsterrunde!', 'Bis zur nächsten Karte flüstern alle.'], ['star', 'Ein Hoch auf euch!', 'Alle klatschen 5 Sekunden für die Runde.']];
+        const SILLY = ['Kräh wie ein Hahn!', '5 Kniebeugen!', '10 Sekunden tanzen!', 'Umarm die Person links!', 'Heul wie ein Wolf!', 'Sing irgendwas!', 'Küss deinen Ellenbogen. Versuchs!', 'Mach rechts ein Kompliment!', 'Schnarch ganz laut!', 'Zeig deine schlimmste Grimasse!', 'Mach einen Pinguin!', 'Dreh dich einmal im Kreis. Langsam!'];
+        const OUCH = ['Erwischt!', 'Autsch!', 'Tja!', 'Pech gehabt!', 'Oh oh!', 'Das wars!'];
+        const YEAH = ['Stark!', 'Wahnsinn!', 'Respekt!', 'Läuft!', 'Legende!'];
+
+        const PINK = ['#ec99bd', '#1d1d1f'], SAND = ['#e6cfae', '#1d1d1f'], RED = ['#a6323d', '#ffffff'], GREEN = ['#a9c26c', '#1d1d1f'], BLUE = ['#7db6ea', '#1d1d1f'], GOLD = ['#f4c552', '#1d1d1f'], BLACK = ['#1d1d1f', '#ffffff'], WATERC = ['#4aa8ec', '#0b2233'];
+        const S = 'fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
+        const art = (c, d) => '<svg class="fx fx-' + c + '" viewBox="0 0 120 120" aria-hidden="true">' + d + '</svg>';
+        const ART = {
+          bomb: art('bomb', '<g class="bombb"><path d="M74 36q4-18 20-16" ' + S + '/><circle cx="54" cy="70" r="36" fill="#26262a" stroke="var(--ink)" stroke-width="4"/><rect x="62" y="28" width="20" height="14" rx="4" transform="rotate(32 72 35)" fill="#26262a" stroke="var(--ink)" stroke-width="4"/><path d="M32 62a24 24 0 0 1 14-16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="44" cy="74" r="4" fill="#fff"/><circle cx="66" cy="74" r="4" fill="#fff"/><path d="M46 88q9-7 18 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g><path class="sparky" d="m98 6 3 9 9-2-6 7 6 7-9-2-3 9-3-9-9 2 6-7-6-7 9 2z" fill="#ffb020" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>'),
+          boom: art('boom', '<path class="pop" d="m60 2 11 24 21-17-3 27 28-3-19 21 21 15-27 5 10 26-26-10-6 28-15-24-20 19 0-28-28 5 16-23L4 53l28-4-9-27 25 11z" fill="#ffb020" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="m60 34 7 14 15-5-5 14 13 9-15 4 1 16-13-9-11 11-2-16-16-1 11-12-9-13 16 1z" fill="#fff"/>'),
+          eyes: art('eyes', '<g class="look"><ellipse cx="36" cy="60" rx="25" ry="32" fill="#fff" stroke="var(--ink)" stroke-width="4"/><ellipse cx="84" cy="60" rx="25" ry="32" fill="#fff" stroke="var(--ink)" stroke-width="4"/><g class="pup"><circle cx="38" cy="62" r="11" fill="#1d1d1f"/><circle cx="82" cy="62" r="11" fill="#1d1d1f"/><circle cx="42" cy="57" r="4" fill="#fff"/><circle cx="86" cy="57" r="4" fill="#fff"/></g></g>'),
+          point: art('point', '<g class="poke"><path d="M58 14a9 9 0 0 1 9 9v32l22 5c8 2 12 7 11 15l-3 20c-1 8-7 13-15 13H60c-6 0-10-2-14-7L25 74c-5-8 5-15 12-9l12 10V23a9 9 0 0 1 9-9z" fill="#f3c9a0" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M67 55v14M80 58v12" stroke="#1d1d1f" stroke-width="3" stroke-linecap="round"/></g>'),
+          none: ''
+        };
+
+        let A = null, timers = [], shownAt = 0;
+        const el = id => document.getElementById(id);
+        const root = () => el('auto-root');
+        const rnd = a => a[Math.floor(Math.random() * a.length)];
+        const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(() => clearTimeout(id)); };
+        const every = (fn, ms) => { const id = setInterval(fn, ms); const stop = () => clearInterval(id); timers.push(stop); return stop; };
+        const clean = () => { timers.forEach(f => f()); timers = []; unmountWheel('auto-wheel'); };
+        const party = () => state.settings.mode === 'party';
+        const drinks = p => party() && p.drinks;
+        // Zieht ohne Wiederholung, bis alles einmal dran war
+        function draw(key, list) {
+          if (!A.decks[key] || !A.decks[key].length) A.decks[key] = list.map((x, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+          return list[A.decks[key].pop()];
+        }
+        const person = not => {
+          let p = draw('who', A.players);
+          if (p === not) p = draw('who', A.players);
+          return p === not ? A.players.find(x => x !== not) : p;
+        };
+
+        function hush() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} }
+        function say(text) {
+          hush();
+          if (!state.settings.voice || !text) return;
+          try {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'de-DE'; u.rate = 1.05;
+            speechSynthesis.speak(u);
+          } catch (e) {}
+        }
+
+        function screen(o) {
+          clean();
+          shownAt = performance.now();
+          const r = root(), c = o.col || SAND;
+          r.style.setProperty('--ab', c[0]);
+          r.style.setProperty('--ink', c[1]);
+          r.classList.toggle('lightink', c[1] === '#ffffff');
+          el('auto-stage').innerHTML = '<div class="a-card ' + (o.cls || '') + '">' + (o.html ||
+            '<div class="a-mid">' + (o.over ? '<div class="a-over">' + o.over + '</div>' : '') + (o.art ? '<div class="a-art">' + o.art + '</div>' : '') +
+            '<h1 class="' + (o.title.length > 34 ? 'long' : o.title.length < 13 && !/\S{11}/.test(o.title) ? 'short' : '') + '">' + esc(o.title) + '</h1>' + (o.text ? '<p>' + esc(o.text) + '</p>' : '') + (o.extra || '') + '</div>') +
+            '<div class="a-foot">' + (o.foot || '') + '</div></div>';
+          if (o.say !== false) say(o.say || (o.title + ' ' + (o.text || '')));
+        }
+        // Kurze Sperre gegen Doppeltipper
+        function tap(sel, fn) {
+          root().querySelectorAll(sel).forEach(b => { b.onclick = () => { if (performance.now() - shownAt < 420) return; fn(b); }; });
+        }
+        const big = (label, attr) => '<button class="a-btn" type="button" ' + (attr || 'data-go') + '>' + label + '</button>';
+
+        function countdown(over, col, done) {
+          let n = 3;
+          const show = () => {
+            if (!n) { done(); return; }
+            screen({ col, html: '<div class="a-mid">' + (over ? '<div class="a-over">' + esc(over) + '</div>' : '') + '<div class="a-count">' + n + '</div></div>', say: false });
+            Sound.gong();
+            n -= 1;
+            later(show, 700);
+          };
+          show();
+        }
+
+        // Wen hat es erwischt? Große Namen zum Antippen
+        function names(title, col) {
+          screen({ col, cls: 'pick', html: '<div class="a-mid"><h1 class="long">' + esc(title) + '</h1><div class="a-names">' + A.players.map((p, i) =>
+            '<button type="button" data-n="' + i + '" style="background:' + p.color + '">' + esc(p.name) + '</button>').join('') + '</div></div>',
+            foot: '<button class="a-btn ghost" type="button" data-none>Niemand</button>', say: title });
+          tap('[data-n]', b => verdict(A.players[Number(b.dataset.n)]));
+          tap('[data-none]', next);
+        }
+
+        function verdict(p, title) {
+          p.hits += 1;
+          let text, fx;
+          if (drinks(p) && p.hits % 3 === 0) { text = 'Trink einen großen Schluck Wasser!'; fx = 'water'; }
+          else if (drinks(p) && Math.random() < 0.65) { text = 'Trink 1 Schluck!'; fx = 'glass'; }
+          else { text = draw('silly', SILLY); fx = rnd(['star', 'crown', 'mic', 'robot']); }
+          const over = title || rnd(OUCH);
+          screen({ col: [p.color, '#1d1d1f'], cls: 'verdict', over: esc(over), art: FX[fx], title: p.name, extra: '<div class="a-what">' + esc(text) + '</div>', foot: big('Weiter'), say: over + ' ' + p.name + '! ' + text });
+          Sound.penalty();
+          try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
+          tap('[data-go]', next);
+        }
+
+        function win(p, title) {
+          p.lucky += 1;
+          const over = title || rnd(YEAH);
+          const text = party() && A.players.some(x => x !== p && x.drinks) ? 'Du verteilst 1 Schluck!' : 'Such dir jemanden aus: 5 Kniebeugen!';
+          screen({ col: GOLD, cls: 'verdict', over: esc(over), art: FX.crown, title: p.name, extra: '<div class="a-what">' + esc(text) + '</div>', foot: big('Weiter'), say: over + ' ' + p.name + '! ' + text });
+          Sound.chime(); confetti();
+          tap('[data-go]', next);
+        }
+
+        const GAMES = {
+          point() {
+            const q = draw('point', POINT);
+            screen({ col: PINK, art: ART.point, title: q, text: 'Auf drei zeigen alle.', foot: big('3, 2, 1') });
+            tap('[data-go]', () => countdown(q, PINK, () => {
+              screen({ col: RED, over: esc(q), art: ART.point, title: 'Zeigt!', say: 'Zeigt!' });
+              Sound.chime();
+              later(() => names('Wer hat die meisten Finger?', PINK), 2000);
+            }));
+          },
+          last() {
+            screen({ col: BLUE, art: ART.eyes, title: 'Schnell sein!', text: 'Gleich steht hier ein Befehl. Wer zu langsam ist, verliert.', foot: big('Los') });
+            const wait = left => {
+              screen({ col: BLACK, art: ART.eyes, title: 'Achtung …', say: false });
+              later(() => {
+                if (left) {
+                  screen({ col: SAND, title: draw('fake', FAKE), text: 'Reingefallen?' });
+                  later(() => wait(0), 1500);
+                  return;
+                }
+                screen({ col: RED, cls: 'flash', title: draw('cmd', CMD) });
+                Sound.chime();
+                later(() => names('Wer war zu langsam?', BLUE), 2600);
+              }, 1300 + Math.random() * 2600);
+            };
+            tap('[data-go]', () => wait(Math.random() < 0.4 ? 1 : 0));
+          },
+          bomb() {
+            const cat = draw('bomb', BOMB);
+            screen({ col: GOLD, art: ART.bomb, title: cat, text: 'Ein Wort sagen, Handy weitergeben. Schnell!', foot: big('Zünden') });
+            tap('[data-go]', () => {
+              screen({ col: GOLD, cls: 'ticking', art: ART.bomb, title: cat, say: false });
+              const t0 = performance.now(), T = 9000 + Math.random() * 13000;
+              const tick = () => {
+                const k = (performance.now() - t0) / T;
+                if (k >= 1) {
+                  screen({ col: RED, cls: 'flash', art: ART.boom, title: 'Bumm!', say: 'Bumm!' });
+                  Sound.penalty(); setTimeout(() => Sound.drop(), 120);
+                  try { navigator.vibrate && navigator.vibrate(500); } catch (e) {}
+                  later(() => names('Wer hatte das Handy?', GOLD), 1500);
+                  return;
+                }
+                Sound.tick(k);
+                const c = root().querySelector('.a-art');
+                if (c) { c.style.transform = 'scale(' + (1 + k * 0.35) + ') rotate(' + ((Math.random() - 0.5) * 16 * k) + 'deg)'; }
+                later(tick, 850 - 690 * k);
+              };
+              tick();
+            });
+          },
+          croc() {
+            const trap = Math.floor(Math.random() * 10);
+            const tooth = i => '<button type="button" data-t="' + i + '" aria-label="Zahn ' + (i + 1) + '"></button>';
+            screen({ col: BLUE, html: '<div class="a-mid"><h1 class="long">Krokodil!</h1><p>Reihum einen Zahn drücken.</p><div class="croc"><div class="c-up"><i class="eye"></i><i class="eye"></i><b></b><b></b></div><div class="c-mouth"><div>' +
+              [0, 1, 2, 3, 4].map(tooth).join('') + '</div><div>' + [5, 6, 7, 8, 9].map(tooth).join('') + '</div></div><div class="c-low"></div></div></div>', say: 'Krokodil! Reihum einen Zahn drücken.' });
+            let over = false;
+            tap('[data-t]', b => {
+              if (over || b.disabled) return;
+              if (Number(b.dataset.t) !== trap) { b.disabled = true; Sound.drop(); return; }
+              over = true;
+              hush();
+              root().querySelector('.croc').classList.add('snap');
+              Sound.penalty(); setTimeout(() => Sound.rattle(), 90);
+              try { navigator.vibrate && navigator.vibrate(300); } catch (e) {}
+              later(() => names('Wen hat es gebissen?', BLUE), 1300);
+            });
+          },
+          finger() {
+            screen({ col: BLACK, cls: 'fingers', html: '<div id="a-arena" class="a-arena"><div class="a-mid"><h1 class="long">Finger drauf!</h1><p>Alle einen Finger aufs Display. Nicht loslassen!</p></div></div>', foot: '<button class="a-btn ghost" type="button" data-lot>Lieber auslosen</button>', say: 'Finger drauf! Alle einen Finger aufs Display. Nicht loslassen!' });
+            const arena = el('a-arena'), on = new Map();
+            const cols = ['#ec99bd', '#7db6ea', '#f4c552', '#a9c26c', '#ff8a5c', '#e6cfae', '#c9a2f0'];
+            let phase = 'wait', stop = null, wait = null;
+            const reset = () => {
+              if (stop) { stop(); stop = null; }
+              clearTimeout(wait);
+              on.forEach(f => f.dot.classList.remove('hot'));
+              phase = 'wait';
+              arena.classList.toggle('busy', on.size > 0);
+              if (on.size >= 2) wait = setTimeout(roll, 1700);
+            };
+            timers.push(() => { clearTimeout(wait); if (stop) stop(); });
+            const roll = () => {
+              const all = Array.from(on.values());
+              phase = 'roll';
+              let i = 0;
+              const target = 10 + Math.floor(Math.random() * all.length);
+              stop = every(() => {
+                all.forEach((f, k) => f.dot.classList.toggle('hot', k === i % all.length));
+                Sound.tick(0.7);
+                if (i++ < target) return;
+                stop(); stop = null; phase = 'done';
+                const f = all[target % all.length];
+                all.forEach(x => { if (x !== f) x.dot.remove(); });
+                f.dot.classList.add('boom');
+                Sound.penalty();
+                later(() => names('Wessen Finger war das?', [f.col, '#1d1d1f']), 1100);
+              }, 150);
+            };
+            arena.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+            arena.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+            arena.onpointerdown = e => {
+              if (phase === 'done') return;
+              const b = arena.getBoundingClientRect(), dot = document.createElement('span');
+              const used = Array.from(on.values()).map(f => f.col), col = cols.find(c => !used.includes(c)) || cols[0];
+              dot.className = 'a-dot'; dot.style.cssText = 'left:' + (e.clientX - b.left) + 'px;top:' + (e.clientY - b.top) + 'px;background:' + col;
+              arena.appendChild(dot);
+              on.set(e.pointerId, { dot, col });
+              Sound.drop(); reset();
+            };
+            arena.onpointermove = e => { const f = on.get(e.pointerId); if (!f || phase === 'done') return; const b = arena.getBoundingClientRect(); f.dot.style.left = e.clientX - b.left + 'px'; f.dot.style.top = e.clientY - b.top + 'px'; };
+            const up = e => { const f = on.get(e.pointerId); if (!f || phase === 'done') return; f.dot.remove(); on.delete(e.pointerId); reset(); };
+            arena.onpointerup = arena.onpointercancel = up;
+            window.addEventListener('pointerup', up);
+            timers.push(() => window.removeEventListener('pointerup', up));
+            tap('[data-lot]', () => slot(p => verdict(p)));
+          },
+          tug() {
+            const a = person(), b = person(a);
+            screen({ col: GREEN, over: 'Tauziehen', title: a.name + ' gegen ' + b.name, text: 'Handy zwischen euch legen. Dann tippen wie verrückt!', art: FX.hand, foot: big('Bereit'), say: 'Tauziehen! ' + a.name + ' gegen ' + b.name + '. Tippen wie verrückt!' });
+            tap('[data-go]', () => countdown('', GREEN, () => {
+              screen({ col: BLACK, cls: 'tug', html: '<div class="t-half t-b" style="background:' + b.color + '"><span>' + esc(b.name) + '</span></div><div class="t-half t-a" style="background:' + a.color + '"><span>' + esc(a.name) + '</span></div>', say: 'Los!' });
+              Sound.chime();
+              const card = root().querySelector('.a-card'), A1 = root().querySelector('.t-a'), B1 = root().querySelector('.t-b');
+              let pos = 50, over = false;
+              const end = () => {
+                if (over) return;
+                over = true;
+                const lose = pos > 50 ? b : a, won = pos > 50 ? a : b;
+                won.lucky += 1;
+                card.style.setProperty('--p', pos > 50 ? '100%' : '0%');
+                Sound.gong(); confetti();
+                later(() => verdict(lose, won.name + ' gewinnt!'), 1100);
+              };
+              const pull = d => { if (over) return; pos = Math.max(0, Math.min(100, pos + d)); card.style.setProperty('--p', pos + '%'); Sound.tick(0.3); if (pos <= 12 || pos >= 88) end(); };
+              card.style.setProperty('--p', '50%');
+              A1.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+              B1.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+              A1.onpointerdown = () => pull(2.2);
+              B1.onpointerdown = () => pull(-2.2);
+              later(() => { if (pos === 50) pos += Math.random() < 0.5 ? 1 : -1; end(); }, 14000);
+            }));
+          },
+          aim() {
+            const p = person();
+            screen({ col: GREEN, title: p.name + ', triff die Mitte!', extra: '<div class="a-track"><i></i><b id="a-ball"></b></div>', foot: big('Stopp!') });
+            const ball = el('a-ball'), t0 = performance.now() + Math.random() * 900, w = 1500 + Math.random() * 500;
+            let x = 0, raf = 0;
+            const run = ts => { x = 50 + 50 * Math.sin((ts - t0) / w * Math.PI * 2); ball.style.left = x + '%'; raf = requestAnimationFrame(run); };
+            raf = requestAnimationFrame(run);
+            timers.push(() => cancelAnimationFrame(raf));
+            tap('[data-go]', btn => {
+              cancelAnimationFrame(raf);
+              btn.disabled = true;
+              hush();
+              const hit = Math.abs(x - 50) <= 13;
+              ball.classList.add(hit ? 'hit' : 'miss');
+              if (hit) Sound.chime(); else Sound.drop();
+              later(() => hit ? win(p, 'Volltreffer!') : verdict(p, 'Daneben!'), 900);
+            });
+          },
+          color() {
+            const p = person();
+            screen({ col: SAND, title: p.name + ': Rot oder Schwarz?', extra: '<div class="a-flip"><span><b></b><b></b></span></div>', foot: '<div class="a-two"><button class="a-btn" style="background:#a6323d;color:#fff" type="button" data-c="0">Rot</button><button class="a-btn" style="background:#1d1d1f;color:#fff" type="button" data-c="1">Schwarz</button></div>' });
+            tap('[data-c]', b => {
+              root().querySelectorAll('[data-c]').forEach(x => { x.disabled = true; });
+              hush();
+              const res = Math.random() < 0.5 ? 0 : 1, f = root().querySelector('.a-flip');
+              f.classList.add('r' + res); Sound.rattle();
+              later(() => Number(b.dataset.c) === res ? win(p, 'Richtig!') : verdict(p, 'Falsch!'), 1300);
+            });
+          },
+          who() {
+            const w = draw('whoq', WHO);
+            const act = !party() || !A.players.some(p => p.drinks) ? 'machen 3 Kniebeugen!' : A.players.every(p => p.drinks) ? 'trinken 1 Schluck!' : 'trinken 1 Schluck! Oder 3 Kniebeugen.';
+            screen({ col: SAND, over: 'Hand hoch', art: FX.hand, title: 'Alle, die ' + w, extra: '<div class="a-what">' + act + '</div>', foot: big('Weiter'), say: 'Alle, die ' + w + ', ' + act });
+            tap('[data-go]', next);
+          },
+          solo() {
+            slot(p => {
+              const s = draw('solo', SOLO);
+              screen({ col: [p.color, '#1d1d1f'], over: esc(p.name), art: FX[s[0]], title: s[1], foot: '<div class="a-two">' + big('Geschafft') + '<button class="a-btn ghost" type="button" data-no>Trau mich nicht</button></div>', say: p.name + '! ' + s[1] });
+              tap('[data-go]', () => { p.lucky += 1; confetti(); Sound.chime(); next(); });
+              tap('[data-no]', () => verdict(p, 'Schade!'));
+            });
+          },
+          all() {
+            const s = draw('all', ALL);
+            screen({ col: GOLD, over: 'Alle zusammen', art: FX[s[0]], title: s[1], text: s[2], foot: big('Erledigt') });
+            tap('[data-go]', () => { confetti(); Sound.chime(); next(); });
+          },
+          wheel() {
+            const p = person();
+            const digital = state.settings.wheelMode === 'digital';
+            const colors = [['duell', 'Rosa'], ['story', 'Beige'], ['raetsel', 'Schwarz'], ['show', 'Rot'], ['chaos', 'Grün']];
+            screen({ col: SAND, title: p.name + ' dreht!', text: digital ? '' : 'Welche Farbe ist es?',
+              extra: digital ? '<div class="wheel-wrap"><canvas id="auto-wheel" aria-hidden="true"></canvas></div>' : '<div class="a-colors">' + colors.map(c => '<button type="button" data-w="' + c[0] + '" style="' + catStyle(c[0]) + '">' + c[1] + '</button>').join('') + '</div>',
+              foot: digital ? big('Drehen') : '' });
+            const result = cat => {
+              const d = party() && A.players.some(x => x.drinks);
+              const group = (title, text, not) => {
+                screen({ col: CATEGORIES[cat].ink === '#fff' || cat === 'raetsel' || cat === 'show' ? (cat === 'show' ? RED : BLACK) : [CATEGORIES[cat].color, '#1d1d1f'], cls: 'verdict', art: not ? FX.crown : FX.clink, title, extra: '<div class="a-what">' + esc(text) + '</div>', foot: big('Weiter'), say: title + ' ' + text });
+                Sound.chime();
+                tap('[data-go]', next);
+              };
+              if (cat === 'show') verdict(p, 'Rot!');
+              else if (cat === 'story') win(p, 'Beige!');
+              else if (cat === 'raetsel') group('Schwarz!', p.name + ' hat Glück. Nix passiert.', 1);
+              else if (cat === 'duell') group('Rosa! Alle!', d ? 'Alle trinken 1 Schluck. Oder 3 Kniebeugen.' : 'Alle machen 3 Kniebeugen.');
+              else { confetti('big'); group('Jackpot!', d ? 'Alle außer ' + p.name + ' trinken 1 Schluck. Oder 3 Kniebeugen.' : 'Alle außer ' + p.name + ' machen 5 Kniebeugen.', 1); }
+            };
+            if (!digital) { tap('[data-w]', b => result(b.dataset.w)); return; }
+            const go = root().querySelector('[data-go]');
+            const wheel = mountWheel('auto-wheel', { onSpin() { go.disabled = true; go.textContent = 'Kugel rollt …'; }, onResult(f) { later(() => result(f.cat), 700); } });
+            tap('[data-go]', () => wheel.spin(1.05));
+          },
+          water() {
+            screen({ col: WATERC, cls: 'waterc', art: FX.water, title: 'Wasserpause!', text: 'Alle trinken jetzt Wasser. Ja, auch du.', foot: big('Getrunken') });
+            Sound.chime();
+            tap('[data-go]', next);
+          }
+        };
+
+        // Namen laufen durch, eine Person bleibt stehen
+        function slot(done) {
+          const p = person();
+          if (calm()) { done(p); return; }
+          screen({ col: BLACK, html: '<div class="a-mid"><div class="a-over">Es trifft …</div><h1 id="a-slot" class="short"></h1></div>', say: false });
+          let n = 0;
+          const stop = every(() => {
+            const x = ++n >= 14 ? p : A.players[n % A.players.length];
+            const s = el('a-slot');
+            s.textContent = x.name; s.style.color = x.color;
+            Sound.tick(0.5);
+            if (n >= 14) { stop(); Sound.chime(); s.classList.add('bumped'); later(() => done(p), 750); }
+          }, 95);
+        }
+
+        const MIX = ['point', 'point', 'point', 'last', 'last', 'bomb', 'bomb', 'croc', 'croc', 'finger', 'finger', 'tug', 'tug', 'aim', 'aim', 'color', 'who', 'who', 'who', 'solo', 'solo', 'solo', 'all', 'all', 'wheel', 'wheel'];
+        function next() {
+          A.n += 1;
+          if (A.n % 7 === 0) { A.last = 'water'; GAMES.water(); return; }
+          if (!A.bag.length) A.bag = MIX.slice().sort(() => Math.random() - 0.5);
+          let i = A.bag.findIndex(t => t !== A.last && t !== A.before);
+          if (i < 0) i = 0;
+          const t = A.bag.splice(i, 1)[0];
+          A.before = A.last; A.last = t;
+          GAMES[t]();
+        }
+
+        function finish() {
+          const by = k => A.players.slice().sort((a, b) => b[k] - a[k]);
+          const most = by('hits'), luck = by('lucky');
+          const rows = [];
+          if (most[0].hits > 0) rows.push(['Pechvogel des Abends', most[0]]);
+          if (luck[0].lucky > 0) rows.push(['Legende des Abends', luck[0]]);
+          const calmest = most[most.length - 1];
+          if (calmest.hits < most[0].hits && !rows.some(r => r[1] === calmest)) rows.push(['Glückskind des Abends', calmest]);
+          screen({ col: BLUE, cls: 'end', art: FX.crown, title: rows.length ? 'Was für ein Abend!' : 'Schon Schluss?',
+            extra: '<div class="a-awards">' + rows.map(r => '<div>' + avatar(r[1]) + '<span>' + r[0] + '<strong>' + esc(r[1].name) + '</strong></span></div>').join('') + '</div>' + (party() ? '<p class="a-home">Kommt gut heim. Wer getrunken hat, fährt nicht mehr.</p>' : ''),
+            foot: big('Weiterspielen') + '<button class="a-btn ghost" type="button" data-quit>' + (state.view === 'game' ? 'Zurück zur Partie' : 'Beenden') + '</button>', say: rows.map(r => r[0] + ': ' + r[1].name + '.').join(' ') });
+          if (rows.length) confetti('big');
+          tap('[data-go]', next);
+          tap('[data-quit]', quit);
+        }
+        function quit() {
+          clean(); hush();
+          root().remove();
+          document.documentElement.classList.remove('auto-on');
+          A = null;
+          closeOverlay();
+        }
+        function voiceBtn() {
+          const b = el('auto-voice');
+          b.setAttribute('aria-pressed', !!state.settings.voice);
+          b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h4l5 4v-13l-5 4z" fill="currentColor"/>' + (state.settings.voice ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>' : '<path d="m17 9.5 5 5M22 9.500l-5 5"/>') + '</svg>' + (state.settings.voice ? 'Liest vor' : 'Stumm');
+        }
+
+        function start() {
+          if (A) return;
+          clearAsync();
+          Sound.ensure();
+          state.overlay = null;
+          el('overlay-root').innerHTML = '';
+          const from = state.view !== 'setup' && state.players.length ? state.players : state.setupPlayers;
+          A = { n: 0, bag: [], decks: {}, last: '', before: '', players: from.map((p, i) => ({ id: p.id, name: p.name.trim() || 'Spieler ' + (i + 1), color: p.color, drinks: !!p.drinks, hits: 0, lucky: 0 })) };
+          const r = document.createElement('div');
+          r.id = 'auto-root'; r.className = 'auto';
+          r.innerHTML = '<div class="a-top"><button id="auto-voice" type="button"></button><button id="auto-skip" type="button">Überspringen</button><button id="auto-end" type="button">Schluss</button></div><div id="auto-stage"></div>';
+          document.body.appendChild(r);
+          document.documentElement.classList.add('auto-on');
+          voiceBtn();
+          el('auto-voice').onclick = () => { state.settings.voice = !state.settings.voice; persist(); voiceBtn(); if (!state.settings.voice) hush(); };
+          el('auto-skip').onclick = () => { if (performance.now() - shownAt > 420) next(); };
+          el('auto-end').onclick = finish;
+          next();
+        }
+        return { start, GAMES, get A() { return A; }, next, finish };
+      })();
+
+      /* ======================================================================
          14. SAFE INITIALIZATION
          ====================================================================== */
       function init() {
         try {
           document.getElementById('btn-gear').onclick = function () { openOverlay(state.drawerTab || 'options'); };
-          ['regular', 'round'].forEach(k => { document.getElementById('play-' + k).onclick = () => { state.settings.playMode = k; persist(); syncSetupUI(); }; });
+          ['regular', 'round', 'auto'].forEach(k => { document.getElementById('play-' + k).onclick = () => { state.settings.playMode = k; persist(); syncSetupUI(); }; });
           document.getElementById('mode-fun').onclick = function () { state.settings.mode = 'fun'; persist(); syncSetupUI(); };
           document.getElementById('mode-party').onclick = function () { state.settings.mode = 'party'; persist(); syncSetupUI(); };
           ['moderat', 'party', 'eskalation'].forEach(function (k) {
